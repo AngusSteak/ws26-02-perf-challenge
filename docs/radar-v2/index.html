@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Radar 2.0 · Operation LegacyFlow 8-Axis Evaluation</title>
-  <meta name="description" content="Unified 8-axis log-desaturated capability and agentic telemetry radar across all 34 Operation LegacyFlow participants.">
+  <meta name="description" content="Contestant Hall of Fame and 5-seat ASC27 squad builder across all 37 Operation LegacyFlow participants on an 8-axis HPC and agentic radar.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,22 +47,33 @@
   <main class="wrap" id="top">
     <section class="hero">
       <div class="hero-copy">
-        <div class="kicker">Operation LegacyFlow</div>
-        <h1>AI Benchmark Explorer</h1>
-        <p class="hero-lead">Compare four <span class="hl-tech">HPC</span> and four <span class="hl-agentic">agentic</span> skills on a 0–10 log scale.</p>
+        <div class="kicker">HKUST ASC27 · Operation LegacyFlow</div>
+        <h1>Contestant Hall of Fame &amp; Squad Radar</h1>
+        <p class="hero-lead">Rank all 37 participants across four <span class="hl-tech">HPC</span> and four <span class="hl-agentic">agentic</span> axes — select up to 5 handles to inspect strengths and test a balanced ASC27 squad.</p>
       </div>
       <div class="kpi-strip" id="kpi-strip" aria-label="Summary statistics"></div>
+      <aside class="asc-callout" aria-label="ASC27 team formation notice">
+        <div class="asc-callout-copy">
+          <strong>Want to compete in ASC27?</strong>
+          Submit a qualifying LegacyFlow PR to earn your ranking on this board. After the challenge wraps, organizers will use this Hall of Fame &amp; Squad Radar to help match unassigned participants into balanced 5-person ASC27 teams.
+        </div>
+        <div class="asc-callout-actions">
+          <a class="btn-solid" href="https://github.com/hkust-asc/ws26-02-perf-challenge#submit-a-pull-request" target="_blank" rel="noopener noreferrer">Submit PR ↗</a>
+          <a class="btn-ghost" href="https://asc.nooobkevin.fyi/" target="_blank" rel="noopener noreferrer">Cluster Access ↗</a>
+        </div>
+      </aside>
     </section>
 
     <section class="panel radar-section" aria-label="Interactive Radar Comparison">
       <div class="section-toolbar">
         <div class="preset-bar" id="preset-bar" role="group" aria-label="Comparison presets"></div>
         <div class="view-controls">
+          <button type="button" id="btn-hull-toggle" class="hull-toggle active" aria-pressed="true" title="Show combined max coverage envelope across selected teammates">Squad Hull</button>
           <div class="segmented" role="tablist" aria-label="Radar view mode">
-            <button type="button" id="tab-mode-v2" class="seg-btn active" role="tab" aria-selected="true">New 8-Axis</button>
-            <button type="button" id="tab-mode-compare" class="seg-btn" role="tab" aria-selected="false">Old 5 vs New 8</button>
+            <button type="button" id="tab-mode-v2" class="seg-btn active" role="tab" aria-selected="true">8-Axis Radar</button>
+            <button type="button" id="tab-mode-compare" class="seg-btn" role="tab" aria-selected="false">Compare Old 5</button>
           </div>
-          <a class="roster-link" href="#roster">Roster ↓</a>
+          <a class="roster-link" href="#roster">龍虎榜 ↓</a>
         </div>
       </div>
 
@@ -99,52 +110,35 @@
             <button type="button" id="btn-clear-overlay" class="btn-ghost btn-sm">Clear</button>
           </div>
         </div>
+        <div class="squad-synergy" id="squad-synergy" aria-live="polite"></div>
         <details class="overlay-matrix-col" id="overlay-matrix-col">
           <summary class="accordion-summary">
             <span>Axis Breakdown</span>
-            <span class="canvas-sub" id="overlay-count-label">0 / 4 selected</span>
+            <span class="canvas-sub" id="overlay-count-label">0 / 5 seats</span>
           </summary>
           <div id="overlay-matrix" class="overlay-matrix"></div>
         </details>
       </div>
-      <details id="diagnostic-banner" class="diag-accordion">
-        <summary class="accordion-summary">
-          <span>Why 8 Axes? · Old 5.0 Ceiling Saturation &amp; 2 Fixed Grader Bugs</span>
-          <span class="canvas-badge warn">Diagnostics</span>
-        </summary>
-        <div class="diagnostic-banner">
-          <div class="diag-card diag-warn">
-            <div class="diag-title">Old Rubric Ceiling Saturation</div>
-            <p>12 CUDA solvers from <strong>10.78 ms to 71.02 ms</strong> (a 6.6× spread) all received <code>gpu=5.0</code>, with 10 tied at <code>5/5/5</code>.</p>
-          </div>
-          <div class="diag-card diag-bug">
-            <div class="diag-title">Fixed Bug #1: Comment False Positive</div>
-            <p>Old static regex matched <code>requests</code> inside C++ comments in <strong>#10</strong>, <strong>#18</strong>, and <strong>#33</strong>, wrongly capping <code>engineering=2.0</code>.</p>
-          </div>
-          <div class="diag-card diag-bug">
-            <div class="diag-title">Fixed Bug #2: Silent All-Zero LLM</div>
-            <p>2 passing entries (<strong>#6</strong> and <strong>#31</strong>) silently saved <code>0/0/0/0/0</code> on an empty API response. Now raises &amp; falls back cleanly.</p>
-          </div>
-        </div>
-      </details>
     </section>
 
     <section class="panel detail-section" id="detail-section" tabindex="-1" aria-label="Focused Participant Evidence Card"></section>
 
-    <section class="panel table-section" id="roster" aria-label="All 34 Participants">
+    <section class="panel table-section" id="roster" aria-label="Hall of Fame — All 37 Participants">
       <div class="roster-heading">
-        <h2>Participants</h2>
-        <span class="table-count" id="table-count" aria-live="polite">34 / 34</span>
+        <h2>龍虎榜 · Hall of Fame</h2>
+        <span class="table-count" id="table-count" aria-live="polite">37 / 37</span>
         <a class="roster-link" href="#top">Radar ↑</a>
       </div>
       <div class="table-toolbar">
         <div class="filter-chips" id="filter-chips" role="group" aria-label="Participant filters"></div>
         <div class="search-wrap">
-          <input type="search" id="search-input" placeholder="Search handle, PR#, stack, archetype..." aria-label="Search participants">
+          <input type="search" id="search-input" placeholder="Search handle, role, stack, PR#..." aria-label="Search participants">
           <label class="mobile-sort">Sort
             <select id="sort-select" aria-label="Sort participants">
               <option value="rank">Rank</option>
               <option value="avg_v2">8-Axis Avg</option>
+              <option value="tech_avg">HPC Avg</option>
+              <option value="agentic_avg">Agentic Avg</option>
               <option value="perf">Perf</option>
               <option value="efficiency">Efficiency</option>
               <option value="jobs">Jobs</option>
@@ -161,6 +155,27 @@
         </table>
       </div>
     </section>
+
+    <details id="diagnostic-banner" class="diag-accordion methodology-note">
+      <summary class="accordion-summary">
+        <span>Scoring Methodology · Why an 8-Axis Log Scale Instead of the Legacy 0–5 Rubric?</span>
+        <span class="canvas-sub">Methodology</span>
+      </summary>
+      <div class="diagnostic-banner">
+        <div class="diag-card diag-warn">
+          <div class="diag-title">De-saturated 0–10 Log Scale</div>
+          <p>On the legacy 0–5 rubric, 12 CUDA solvers spanning <strong>10.78 ms to 71.02 ms</strong> (a 6.6× gap) all hit the <code>5.0</code> ceiling. The log scale separates every tier cleanly for teammate comparison.</p>
+        </div>
+        <div class="diag-card diag-bug">
+          <div class="diag-title">4 HPC + 4 Agentic Dimensions</div>
+          <p>Balances silicon skills (Perf, HW &amp; Sys, Algo &amp; Numerics, Resilience) with workflow strengths (Harness &amp; Loop, Red-Team Rigor, Compute Discipline, Independence).</p>
+        </div>
+        <div class="diag-card diag-bug">
+          <div class="diag-title">Cleaned Legacy Parser Edge Cases</div>
+          <p>Removed static comment false positives (3 entries) and empty-response fallbacks (2 entries) so scores reflect verified benchmark timing, code craft, and cluster telemetry.</p>
+        </div>
+      </div>
+    </details>
   </main>
 
   <footer class="wrap footer">

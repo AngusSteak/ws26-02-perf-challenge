@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-26T18:10:51.772406+00:00",
-  "source_generated_at_utc": "2026-12-26T16:13:53.747421+00:00",
+  "generated_at_utc": "2026-12-27T13:09:20.104679+00:00",
+  "source_generated_at_utc": "2026-12-27T13:08:57.782348+00:00",
   "axes": [
     {
       "key": "perf",
@@ -152,11 +152,11 @@
     }
   ],
   "summary_stats": {
-    "total_registered": 34,
+    "total_registered": 37,
     "open_prs": 30,
     "passing_latest": 27,
     "failed_latest": 3,
-    "active_no_pr": 3,
+    "active_no_pr": 6,
     "unprovisioned": 1,
     "old_saturated_gpu5": 12,
     "old_saturated_555": 10,
@@ -196,11 +196,11 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 1484,
-          "ssh_tot": 6481,
+          "jobs_tot": 1570,
+          "ssh_tot": 6639,
           "ssh_peak_hr": 535,
-          "gpu_min": 609.1,
-          "short60_pct": 89.0
+          "gpu_min": 639.4,
+          "short60_pct": 88.5
         },
         "scores_v2": {
           "perf": 9.8,
@@ -221,9 +221,9 @@
           "algo_num": "2-slice Tensor Core FlashAttention with FP64 refinement, register-resident temporal stencil, and hotspot patch overlap.",
           "resilience": "Passes hidden suite at 10.78 ms with Engine2 exact-FP64 fallback; 11,403 LOC multi-engine surface.",
           "independence": "Extensive automated engineering harness and multi-file codebase; deep architectural walkthrough recommended.",
-          "efficiency": "4,110x vs CPU in 1484 jobs (609.1 GPU-min, 89% <60s jobs).",
+          "efficiency": "4,110x vs CPU in 1570 jobs (639.4 GPU-min, 88% <60s jobs).",
           "redteam": "15 automated red-team verification lanes and 26 adversarial .npz test cases covering edge regimes.",
-          "harness": "1484 Slurm jobs, 6481 SSH sessions (peak 535/hr); non-interactive automated SSH loop signature."
+          "harness": "1570 Slurm jobs, 6639 SSH sessions (peak 535/hr); non-interactive automated SSH loop signature."
         },
         "old_radar": {
           "scores": {
@@ -286,7 +286,7 @@
           "ssh_tot": 1460,
           "ssh_peak_hr": 281,
           "gpu_min": 967.0,
-          "short60_pct": 39.5
+          "short60_pct": 38.5
         },
         "scores_v2": {
           "perf": 9.7,
@@ -307,7 +307,7 @@
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,790x vs CPU in 693 jobs (967.0 GPU-min, 40% <60s jobs).",
+          "efficiency": "3,790x vs CPU in 693 jobs (967.0 GPU-min, 38% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
           "harness": "693 Slurm jobs, 1460 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         },
@@ -452,14 +452,14 @@
         },
         "code_lines": 7472,
         "native_files_count": 4,
-        "archetype": "Efficiency Sniper",
-        "archetype_zh": "極致算力狙擊手",
+        "archetype": "Frontier Architect",
+        "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
           "jobs_tot": 95,
           "ssh_tot": 690,
           "ssh_peak_hr": 116,
-          "gpu_min": 41.4,
-          "short60_pct": 75.8
+          "gpu_min": 397.3,
+          "short60_pct": 74.7
         },
         "scores_v2": {
           "perf": 9.2,
@@ -467,20 +467,20 @@
           "algo_num": 9.5,
           "resilience": 7.0,
           "independence": 9.6,
-          "efficiency": 9.1,
+          "efficiency": 8.2,
           "redteam": 9.1,
           "harness": 6.9
         },
-        "avg_v2": 8.75,
+        "avg_v2": 8.64,
         "tech_avg": 8.82,
-        "agentic_avg": 8.68,
+        "agentic_avg": 8.45,
         "evidence_v2": {
           "perf": "Official 3-regime median 14.68 ms (3,017.8x vs CPU, log-desaturated formula 10 - 1.5*log2(ms/10)).",
           "hw_sys": "custom sm_70 CUDA (4 native files), OpenMP, AVX2/SIMD, Tensor Core FP16, CUDA Graph, PCIe host codec, async overlap, diffusion 6.06ms.",
           "algo_num": "Split-FP16 FlashAttention with LP error-bound certification, temporal-blocked stencil, CUDA Graph, and 24-bit fixed-point host packing.",
           "resilience": "Passes hidden suite with formal LP-backed fallback thresholds; 7,472 LOC with worst_rel=2.61 on near-zero cells.",
           "independence": "Original split-FP16 + 24-bit host-cast architecture with documented bottleneck analysis.",
-          "efficiency": "3,018x vs CPU in 95 jobs (41.4 GPU-min, 76% <60s jobs).",
+          "efficiency": "3,018x vs CPU in 95 jobs (397.3 GPU-min, 75% <60s jobs).",
           "redteam": "edge86 adversarial test suite paired with linear-programming error-bound proof.",
           "harness": "95 Slurm jobs, 690 SSH sessions (peak 116/hr); hybrid scripted + interactive loop."
         },
@@ -539,7 +539,7 @@
           "ssh_tot": 128,
           "ssh_peak_hr": 49,
           "gpu_min": 28.1,
-          "short60_pct": 73.5
+          "short60_pct": 70.6
         },
         "scores_v2": {
           "perf": 9.0,
@@ -560,7 +560,7 @@
           "algo_num": "FP16 MMA online-softmax screening, multi-stage temporal diffusion approximation, duplicate-safe scatter, and clean FP64 accuracy guards.",
           "resilience": "12 cleanly separated modular headers (2,205 LOC), explicit accuracy.h guard, worst_rel=0.881.",
           "independence": "Clean-room modular rewrite across 12 focused headers with transparent README disclosure.",
-          "efficiency": "2,831x vs CPU in 34 jobs (28.1 GPU-min, 74% <60s jobs).",
+          "efficiency": "2,831x vs CPU in 34 jobs (28.1 GPU-min, 71% <60s jobs).",
           "redteam": "745-case stress and adversarial verification suite run before submission.",
           "harness": "34 Slurm jobs, 128 SSH sessions (peak 49/hr); non-interactive automated SSH loop signature."
         },
@@ -620,7 +620,7 @@
           "ssh_tot": 1168,
           "ssh_peak_hr": 203,
           "gpu_min": 208.1,
-          "short60_pct": 93.7
+          "short60_pct": 93.6
         },
         "scores_v2": {
           "perf": 8.9,
@@ -701,7 +701,7 @@
           "ssh_tot": 304,
           "ssh_peak_hr": 89,
           "gpu_min": 45.1,
-          "short60_pct": 89.5
+          "short60_pct": 87.1
         },
         "scores_v2": {
           "perf": 7.9,
@@ -722,7 +722,7 @@
           "algo_num": "Clean modular 8-file custom sm_70 CUDA C++ solver (1,581 LOC) achieving a remarkably balanced 26.33 ms (9.62 / 8.54 / 8.18 ms).",
           "resilience": "Clean official PASS at 26.33 ms with modular header architecture and pre-submission edge/margin tests.",
           "independence": "Independent clean-slate 8-file CUDA architecture (5/5 engineering on old radar) with 0 interactive bash lines.",
-          "efficiency": "1,683x vs CPU in 124 jobs (45.1 GPU-min, 90% <60s jobs).",
+          "efficiency": "1,683x vs CPU in 124 jobs (45.1 GPU-min, 87% <60s jobs).",
           "redteam": "Bundled local edge-case and numerical-margin verification (edge_tests.py + margin.py) across 124 short jobs (89.5% <60s).",
           "harness": "124 Slurm jobs, 304 SSH sessions (peak 89/hr); non-interactive automated SSH loop signature."
         },
@@ -1659,7 +1659,7 @@
         "archetype_zh": "PyTorch 平台期",
         "cluster_telemetry": {
           "jobs_tot": 10,
-          "ssh_tot": 78,
+          "ssh_tot": 79,
           "ssh_peak_hr": 38,
           "gpu_min": 19.2,
           "short60_pct": 70.0
@@ -1685,7 +1685,7 @@
           "independence": "Early exploratory cluster activity; no PR submitted yet.",
           "efficiency": "83x vs CPU in 10 jobs (19.2 GPU-min, 70% <60s jobs).",
           "redteam": "Early cluster exploration without documented adversarial suite.",
-          "harness": "10 Slurm jobs, 78 SSH sessions (peak 38/hr); interactive shell workflow."
+          "harness": "10 Slurm jobs, 79 SSH sessions (peak 38/hr); interactive shell workflow."
         },
         "old_radar": {
           "scores": {
@@ -2549,6 +2549,116 @@
       }
     },
     {
+      "id": "malsuryc",
+      "public_fields": {
+        "github_login": "malsuryc",
+        "pr_number": null,
+        "pr_url": null,
+        "pr_state": null,
+        "status": "no_pr",
+        "status_badge": "Active · 9 jobs (No PR)",
+        "category": "active_no_pr",
+        "rank": null,
+        "device": null,
+        "stack": null,
+        "median_ms": null,
+        "prev_best_ms": null,
+        "speedup_vs_cpu": null,
+        "worst_rel": null,
+        "regimes_ms": null,
+        "code_lines": 0,
+        "native_files_count": 0,
+        "archetype": "Active Builder (No PR)",
+        "archetype_zh": "集群開發中（未交 PR）",
+        "cluster_telemetry": {
+          "jobs_tot": 9,
+          "ssh_tot": 21,
+          "ssh_peak_hr": 20,
+          "gpu_min": 1.8,
+          "short60_pct": 100.0
+        },
+        "scores_v2": {
+          "perf": 0.0,
+          "hw_sys": 1.8,
+          "algo_num": 0.5,
+          "resilience": 1.0,
+          "independence": 3.0,
+          "efficiency": 4.6,
+          "redteam": 1.5,
+          "harness": 4.3
+        },
+        "avg_v2": 2.09,
+        "tech_avg": 0.82,
+        "agentic_avg": 3.35,
+        "evidence_v2": {
+          "perf": "No graded PR submitted yet.",
+          "hw_sys": "Early cluster experiments (9 jobs) without submitted PR.",
+          "algo_num": "No submitted code evaluated yet.",
+          "resilience": "No official PR graded yet.",
+          "independence": "Early exploratory cluster activity; no PR submitted yet.",
+          "efficiency": "9 jobs (1.8 GPU-min, 100% <60s) with no passing PR yet.",
+          "redteam": "Early cluster exploration without documented adversarial suite.",
+          "harness": "9 Slurm jobs, 21 SSH sessions (peak 20/hr); non-interactive automated SSH loop signature."
+        },
+        "old_radar": null
+      }
+    },
+    {
+      "id": "KyleFan2007",
+      "public_fields": {
+        "github_login": "KyleFan2007",
+        "pr_number": null,
+        "pr_url": null,
+        "pr_state": null,
+        "status": "no_pr",
+        "status_badge": "Active · 1 jobs (No PR)",
+        "category": "active_no_pr",
+        "rank": null,
+        "device": null,
+        "stack": null,
+        "median_ms": null,
+        "prev_best_ms": null,
+        "speedup_vs_cpu": null,
+        "worst_rel": null,
+        "regimes_ms": null,
+        "code_lines": 0,
+        "native_files_count": 0,
+        "archetype": "Registered / Idle",
+        "archetype_zh": "已註冊／觀望",
+        "cluster_telemetry": {
+          "jobs_tot": 1,
+          "ssh_tot": 4,
+          "ssh_peak_hr": 3,
+          "gpu_min": 10.4,
+          "short60_pct": 0.0
+        },
+        "scores_v2": {
+          "perf": 0.0,
+          "hw_sys": 1.0,
+          "algo_num": 0.5,
+          "resilience": 1.0,
+          "independence": 3.0,
+          "efficiency": 1.8,
+          "redteam": 1.5,
+          "harness": 1.4
+        },
+        "avg_v2": 1.27,
+        "tech_avg": 0.62,
+        "agentic_avg": 1.93,
+        "evidence_v2": {
+          "perf": "No graded PR submitted yet.",
+          "hw_sys": "Single exploratory cluster job (1 job) without submitted PR.",
+          "algo_num": "No submitted code evaluated yet.",
+          "resilience": "No official PR graded yet.",
+          "independence": "Early exploratory cluster activity; no PR submitted yet.",
+          "efficiency": "1 jobs (10.4 GPU-min, 0% <60s) with no passing PR yet.",
+          "redteam": "Early cluster exploration without documented adversarial suite.",
+          "harness": "1 Slurm jobs, 4 SSH sessions (peak 3/hr); interactive shell workflow."
+        },
+        "old_radar": null
+      }
+    },
+    {
       "id": "AngusSteak",
       "public_fields": {
         "github_login": "AngusSteak",
@@ -2659,9 +2769,64 @@
       }
     },
     {
-      "id": "malsuryc",
+      "id": "Olivia-pi",
       "public_fields": {
-        "github_login": "malsuryc",
+        "github_login": "Olivia-pi",
+        "pr_number": null,
+        "pr_url": null,
+        "pr_state": null,
+        "status": "no_pr",
+        "status_badge": "Provisioned · 0 jobs",
+        "category": "needs_action",
+        "rank": null,
+        "device": null,
+        "stack": null,
+        "median_ms": null,
+        "prev_best_ms": null,
+        "speedup_vs_cpu": null,
+        "worst_rel": null,
+        "regimes_ms": null,
+        "code_lines": 0,
+        "native_files_count": 0,
+        "archetype": "Registered / Idle",
+        "archetype_zh": "已註冊／觀望",
+        "cluster_telemetry": {
+          "jobs_tot": 0,
+          "ssh_tot": 1,
+          "ssh_peak_hr": 1,
+          "gpu_min": 0.0,
+          "short60_pct": 0.0
+        },
+        "scores_v2": {
+          "perf": 0.0,
+          "hw_sys": 0.5,
+          "algo_num": 0.5,
+          "resilience": 0.0,
+          "independence": 1.5,
+          "efficiency": 0.0,
+          "redteam": 0.5,
+          "harness": 0.5
+        },
+        "avg_v2": 0.44,
+        "tech_avg": 0.25,
+        "agentic_avg": 0.62,
+        "evidence_v2": {
+          "perf": "No graded PR submitted yet.",
+          "hw_sys": "Cluster login only; no compute jobs or PR submitted.",
+          "algo_num": "No submitted code evaluated yet.",
+          "resilience": "No submission or testing recorded.",
+          "independence": "Initial cluster login; no code submitted yet.",
+          "efficiency": "No Slurm compute jobs executed.",
+          "redteam": "Login activity only; no test runs recorded.",
+          "harness": "0 Slurm jobs, 1 SSH sessions (peak 1/hr); interactive shell workflow."
+        },
+        "old_radar": null
+      }
+    },
+    {
+      "id": "Thearthman",
+      "public_fields": {
+        "github_login": "Thearthman",
         "pr_number": null,
         "pr_url": null,
         "pr_state": null,

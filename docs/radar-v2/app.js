@@ -12,17 +12,43 @@
     { stroke: "#1f6075", fill: "rgba(31, 96, 117, 0.14)", name: "slate" },
     { stroke: "#3a6b35", fill: "rgba(58, 107, 53, 0.14)", name: "sage" },
     { stroke: "#7a4458", fill: "rgba(122, 68, 88, 0.14)", name: "maroon" },
+    { stroke: "#9a6316", fill: "rgba(154, 99, 22, 0.14)", name: "ochre" },
   ];
+  const MAX_SQUAD = 5;
 
   const ANGLES_V2_DEG = [-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5];
   const ANGLES_OLD_DEG = [-90, -18, 54, 126, 198];
 
-  const PRESET_SHORT_LABELS = {
-    top4: "Top 4 Sub-15ms",
-    efficiency: "Efficiency Monsters",
-    old_broke: "Old 5-Axis Bug",
-    leap_vs_plateau: "CUDA vs PyTorch",
-  };
+  const CONTESTANT_PRESETS = [
+    {
+      id: "top4",
+      label: "Top 4 Hall of Fame",
+      subtitle: "Fastest 4 ranked solvers (10.78–14.68 ms) — compare top strengths across all 8 axes",
+      handles: ["wylited", "Benson-mk", "Tyrcnex", "nooobkevin"],
+      mode: "v2",
+    },
+    {
+      id: "dream5",
+      label: "Sample 5-Seat Squad",
+      subtitle: "Example 5-person ASC27 team blending Kernel Lead, Efficiency Sniper, Balanced CUDA & Rising Builder",
+      handles: ["wylited", "ngantszhang1008mc-create", "Hassan1278", "oak-23", "warmaster726"],
+      mode: "v2",
+    },
+    {
+      id: "efficiency",
+      label: "Efficiency Snipers",
+      subtitle: "High speedup per GPU-minute — disciplined cluster teammates across CUDA tiers",
+      handles: ["ngantszhang1008mc-create", "huangjerry114514", "Benson-mk", "berkinarisoy"],
+      mode: "v2",
+    },
+    {
+      id: "leap_vs_plateau",
+      label: "CUDA vs PyTorch Tiers",
+      subtitle: "Frontier CUDA (<17 ms) vs mid-tier NVRTC (96 ms) vs PyTorch plateau (~516 ms)",
+      handles: ["wylited", "berkinarisoy", "mapsilon", "cuong123-tech"],
+      mode: "v2",
+    },
+  ];
 
   const byId = new Map(DATA.participants.map((p) => [p.id, p]));
 
@@ -31,6 +57,7 @@
     focusedId: "wylited",
     activePresetId: "top4",
     viewMode: "v2", // "v2" | "compare"
+    showHull: true,
     organizerMode: false,
     filter: "all",
     search: "",
@@ -80,6 +107,33 @@
     return state.selectedIds.map((id) => byId.get(id)).filter(Boolean);
   }
 
+  function getRoleFit(p) {
+    const pub = p.public_fields;
+    const sc = pub.scores_v2;
+    if (pub.status !== "passed") {
+      return { label: "Cluster Explorer", cls: "" };
+    }
+    if (pub.category === "pytorch_plateau" || (pub.median_ms != null && pub.median_ms > 200)) {
+      return { label: "Framework & Pipeline", cls: "" };
+    }
+    if (sc.efficiency >= 8.2 && sc.efficiency >= sc.harness) {
+      return { label: "Cluster & Efficiency", cls: "agentic" };
+    }
+    if (sc.harness >= 8.2 && sc.red_team >= 8.0 && pub.agentic_avg >= pub.tech_avg - 0.5) {
+      return { label: "Harness & Red-Team", cls: "agentic" };
+    }
+    if (sc.perf >= 8.2 && sc.hw_sys >= 8.2) {
+      return { label: "Kernel & GPU Lead", cls: "hpc" };
+    }
+    if (sc.algo_math >= 7.0 && sc.resilience >= 7.0) {
+      return { label: "Algo & Numerics", cls: "hpc" };
+    }
+    if (pub.tech_avg >= 6.0 && pub.agentic_avg >= 5.5) {
+      return { label: "Balanced CUDA", cls: "balanced" };
+    }
+    return { label: "Systems Builder", cls: "balanced" };
+  }
+
   function getOrderedSeries(selected) {
     const items = selected.map((p, idx) => ({
       p,
@@ -93,46 +147,48 @@
   function renderKpis() {
     const s = DATA.summary_stats;
     const fastest = DATA.participants.find((p) => p.public_fields.rank === 1);
-    const fastestMs = fastest ? fastest.public_fields.median_ms : 11.69;
-    const fastestX = fastest ? fastest.public_fields.speedup_vs_cpu : 3789;
+    const fastestMs = fastest ? fastest.public_fields.median_ms : 10.78;
+    const fastestX = fastest ? fastest.public_fields.speedup_vs_cpu : 4109;
+    const sub100 = DATA.participants.filter(
+      (p) => p.public_fields.status === "passed" && p.public_fields.median_ms != null && p.public_fields.median_ms < 100
+    ).length;
     $("kpi-strip").innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-val accent-cyan">${s.total_registered} Registered</div>
-        <div class="kpi-lbl">${s.passing_latest} pass · ${s.failed_latest} fail · ${s.active_no_pr} no-PR · ${s.unprovisioned} unprov</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val accent-amber">${s.old_saturated_gpu5} → 0 Saturated</div>
-        <div class="kpi-lbl">${s.old_saturated_555} tied at 5/5/5 (10.8–71.0 ms)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val accent-coral">${s.old_false_positive_caps + s.old_silent_zero_bugs} Bugs Fixed</div>
-        <div class="kpi-lbl">${s.old_false_positive_caps} comment caps + ${s.old_silent_zero_bugs} silent zero</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val accent-emerald">${fastestMs.toFixed(2)} ms Best</div>
+        <div class="kpi-val accent-emerald">${fastestMs.toFixed(2)} ms Fastest</div>
         <div class="kpi-lbl">${fastestX.toLocaleString("en-US", { maximumFractionDigits: 0 })}× vs 44.3 s CPU on V100</div>
       </div>
+      <div class="kpi-card">
+        <div class="kpi-val accent-cyan">${s.passing_latest} Ranked Solvers</div>
+        <div class="kpi-lbl">${s.total_registered} registered · ${sub100} sub-100 ms CUDA</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val accent-coral">8-Axis Talent Radar</div>
+        <div class="kpi-lbl">4 HPC silicon · 4 agentic workflow</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val accent-amber">5-Seat Squad Builder</div>
+        <div class="kpi-lbl">Click up to 5 handles to check coverage</div>
+      </div>
     `;
-    $("footer-meta").textContent = `Dataset: ${s.total_registered} users · Schema v${DATA.schema_version}`;
+    $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.total_registered} participants · Schema v${DATA.schema_version}`;
   }
 
   // ---------- Presets & Overlay Chips ----------
   function renderPresets() {
     const bar = $("preset-bar");
-    bar.innerHTML = DATA.presets
+    bar.innerHTML = CONTESTANT_PRESETS
       .map((preset) => {
-        const shortLabel = PRESET_SHORT_LABELS[preset.id] || preset.label;
         return `
         <button type="button" class="preset-btn ${state.activePresetId === preset.id ? "active" : ""}" data-preset="${esc(preset.id)}" title="${esc(preset.label)}">
-          ${esc(shortLabel)}
+          ${esc(preset.label)}
         </button>`;
       })
       .join("");
 
-    const active = DATA.presets.find((p) => p.id === state.activePresetId);
+    const active = CONTESTANT_PRESETS.find((p) => p.id === state.activePresetId);
     $("preset-caption").textContent = active
       ? active.subtitle
-      : `Custom overlay — click any row in the ${DATA.participants.length}-participant table to add/remove (max 4).`;
+      : `Custom squad — click any row in the 龍虎榜 below to add or remove teammates (up to ${MAX_SQUAD} seats).`;
 
     const chips = $("overlay-chips");
     const selected = getSelectedParticipants();
@@ -140,17 +196,101 @@
       .map((p, idx) => {
         const col = SERIES_COLORS[idx % SERIES_COLORS.length];
         const pub = p.public_fields;
-        const prTag = pub.pr_number ? `#${pub.pr_number} ` : "";
+        const rkTag = pub.rank != null ? `#${pub.rank} ` : "";
         const focusedCls = state.focusedId === p.id ? "focused" : "";
         return `
           <span class="overlay-chip ${focusedCls}" data-focus-id="${esc(p.id)}" title="Click to inspect evidence card">
             <span class="chip-swatch" style="background:${col.stroke}"></span>
-            <span>${esc(prTag + pub.github_login)}</span>
+            <span>${esc(rkTag + pub.github_login)}</span>
             <button type="button" class="chip-remove" data-remove-id="${esc(p.id)}" aria-label="Remove ${esc(pub.github_login)}">×</button>
           </span>`;
       })
       .join("");
-    $("overlay-count-label").textContent = `${selected.length} / 4 selected`;
+    $("overlay-count-label").textContent = `${selected.length} / ${MAX_SQUAD} seats`;
+  }
+
+  // ---------- Squad Synergy & Complementary Teammate Recommender ----------
+  function renderSquadSynergy() {
+    const host = $("squad-synergy");
+    if (!host) return;
+    const selected = getSelectedParticipants();
+    if (selected.length === 0) {
+      host.innerHTML = `<div class="synergy-gap-note">Select 1–5 contestants from the <strong>龍虎榜</strong> below to inspect strengths, check combined 8-axis squad coverage, and see complementary teammate suggestions.</div>`;
+      return;
+    }
+
+    const maxPerAxis = {};
+    for (const ax of DATA.axes) {
+      maxPerAxis[ax.key] = Math.max(...selected.map((p) => Number(p.public_fields.scores_v2[ax.key] || 0)));
+    }
+    const coverage = DATA.axes.reduce((acc, ax) => acc + maxPerAxis[ax.key], 0) / DATA.axes.length;
+    const techPeak =
+      DATA.axes.filter((a) => a.hemisphere === "technical").reduce((acc, a) => acc + maxPerAxis[a.key], 0) / 4;
+    const agenticPeak =
+      DATA.axes.filter((a) => a.hemisphere === "agentic").reduce((acc, a) => acc + maxPerAxis[a.key], 0) / 4;
+
+    const sortedAxes = [...DATA.axes].sort((a, b) => maxPerAxis[a.key] - maxPerAxis[b.key]);
+    const weakest = sortedAxes[0];
+    const secondWeakest = sortedAxes[1];
+    const roles = new Set(selected.map((p) => getRoleFit(p).label));
+
+    let suggestHtml = "";
+    if (selected.length < MAX_SQUAD) {
+      const selSet = new Set(state.selectedIds);
+      const candidates = DATA.participants
+        .filter((p) => !selSet.has(p.id) && p.public_fields.status === "passed")
+        .map((p) => {
+          const sc = p.public_fields.scores_v2;
+          const gain = DATA.axes.reduce((sum, ax) => sum + Math.max(0, sc[ax.key] - maxPerAxis[ax.key]), 0);
+          const weakScore = sc[weakest.key] * 0.65 + sc[secondWeakest.key] * 0.35;
+          const roleBonus = roles.has(getRoleFit(p).label) ? 0 : 0.9;
+          return { p, score: gain * 2.2 + weakScore * 0.45 + roleBonus };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      if (candidates.length > 0) {
+        const btns = candidates
+          .map(({ p }) => {
+            const pub = p.public_fields;
+            const v = pub.scores_v2[weakest.key].toFixed(1);
+            return `<button type="button" class="suggest-btn" data-add-squad="${esc(p.id)}" title="Add ${esc(pub.github_login)} (${esc(getRoleFit(p).label)}) to test squad coverage">+ ${esc(pub.github_login)} <small>${esc(weakest.short)} ${v}</small></button>`;
+          })
+          .join("");
+        suggestHtml = `
+          <div class="synergy-suggest">
+            <span class="synergy-gap-note">Boost <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)}):</span>
+            ${btns}
+          </div>`;
+      }
+    } else {
+      suggestHtml = `
+        <div class="synergy-suggest">
+          <span class="synergy-gap-note">Full 5-seat ASC27 squad · Lowest axis: <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)} / 10)</span>
+        </div>`;
+    }
+
+    host.innerHTML = `
+      <div class="synergy-metrics">
+        <div class="synergy-stat">
+          <span class="synergy-val ok">${coverage.toFixed(2)} / 10</span>
+          <span class="synergy-lbl">Squad Coverage</span>
+        </div>
+        <div class="synergy-stat">
+          <span class="synergy-val tech">${techPeak.toFixed(1)}</span>
+          <span class="synergy-lbl">HPC Peak</span>
+        </div>
+        <div class="synergy-stat">
+          <span class="synergy-val agentic">${agenticPeak.toFixed(1)}</span>
+          <span class="synergy-lbl">Agentic Peak</span>
+        </div>
+        <div class="synergy-stat">
+          <span class="synergy-val">${selected.length} / ${MAX_SQUAD}</span>
+          <span class="synergy-lbl">${roles.size} Role${roles.size === 1 ? "" : "s"}</span>
+        </div>
+      </div>
+      ${suggestHtml}
+    `;
   }
 
   // ---------- SVG Radar Builders ----------
@@ -196,6 +336,21 @@
       .join("");
 
     const ordered = getOrderedSeries(selected);
+    let hullPolygon = "";
+    if (state.showHull && selected.length >= 2) {
+      const hullPts = axes
+        .map((ax, aIdx) => {
+          const bestV = Math.max(
+            ...selected.map((p) => Math.max(0, Math.min(10, Number(p.public_fields.scores_v2[ax.key] || 0))))
+          );
+          return polar(cx, cy, (radius * bestV) / 10, ANGLES_V2_DEG[aIdx])
+            .map((n) => n.toFixed(1))
+            .join(",");
+        })
+        .join(" ");
+      hullPolygon = `<polygon points="${hullPts}" fill="rgba(21, 21, 20, 0.035)" stroke="#151514" stroke-opacity="0.52" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" />`;
+    }
+
     const polygons = ordered
       .map(({ p, col, isFocused }) => {
         const scores = p.public_fields.scores_v2;
@@ -261,7 +416,7 @@
 
     host.innerHTML = `
       <svg width="556" height="396" viewBox="0 0 556 396" role="img" aria-label="Radar 2.0 8-Axis Comparison Chart">
-        ${bgLeft}${bgRight}${rings}${spokes}${divider}${ticks}${polygons}${dots}${labels}${emptyHint}
+        ${bgLeft}${bgRight}${rings}${spokes}${divider}${ticks}${hullPolygon}${polygons}${dots}${labels}${emptyHint}
       </svg>
     `;
     bindSvgTooltips(host);
@@ -620,7 +775,7 @@
       .join("");
 
     let oldStripHtml = "";
-    if (pub.old_radar) {
+    if (pub.old_radar && (state.viewMode === "compare" || state.organizerMode)) {
       const o = pub.old_radar;
       const scoreBits = DATA.old_axes
         .map((a) => `<span>${esc(a.en)}: <strong>${o.scores[a.key].toFixed(1)}</strong></span>`)
@@ -671,6 +826,7 @@
     }
 
     const inOverlay = state.selectedIds.includes(p.id);
+    const roleFit = getRoleFit(p);
     section.innerHTML = `
       <div class="detail-header">
         <div>
@@ -678,9 +834,10 @@
             <h2 class="detail-handle">${esc(pub.github_login)}</h2>
             ${prHtml}
             <span class="badge ${statusCls}">${esc(pub.status_badge)}</span>
+            <span class="role-tag ${roleFit.cls}">Best Fit · ${esc(roleFit.label)}</span>
             <span class="badge badge-arch">${esc(pub.archetype)} · ${esc(pub.archetype_zh)}</span>
             <button type="button" class="btn-ghost btn-sm" id="btn-detail-toggle-overlay">
-              ${inOverlay ? "Remove from Radar" : "+ Add to Radar"}
+              ${inOverlay ? "Remove from Squad" : "+ Add to Squad"}
             </button>
           </div>
           <div class="preset-caption" style="margin-top:6px">
@@ -708,35 +865,36 @@
   // ---------- Participant Table ----------
   const FILTERS = [
     { id: "all", label: "All", fn: () => true },
-    { id: "graded", label: "Passing", fn: (p) => p.public_fields.status === "passed" },
+    { id: "graded", label: "Ranked", fn: (p) => p.public_fields.status === "passed" },
     {
       id: "top_cuda",
-      label: "Top CUDA <60ms",
-      fn: (p) => p.public_fields.status === "passed" && p.public_fields.median_ms != null && p.public_fields.median_ms < 60,
+      label: "CUDA <100ms",
+      fn: (p) => p.public_fields.status === "passed" && p.public_fields.median_ms != null && p.public_fields.median_ms < 100,
+    },
+    {
+      id: "hpc_strong",
+      label: "HPC ≥7",
+      fn: (p) => p.public_fields.tech_avg >= 7.0,
+    },
+    {
+      id: "agentic_strong",
+      label: "Agentic ≥7",
+      fn: (p) => p.public_fields.agentic_avg >= 7.0,
+    },
+    {
+      id: "eff_strong",
+      label: "Efficiency ≥7",
+      fn: (p) => p.public_fields.scores_v2.efficiency >= 7.0,
     },
     {
       id: "plateau",
-      label: "PyTorch Plateau",
-      fn: (p) => p.public_fields.category === "pytorch_plateau",
+      label: "PyTorch & Rising",
+      fn: (p) => p.public_fields.status === "passed" && (p.public_fields.median_ms == null || p.public_fields.median_ms >= 100),
     },
     {
-      id: "active_no_pr",
-      label: "Active No-PR",
-      fn: (p) => p.public_fields.status === "no_pr",
-    },
-    {
-      id: "needs_action",
-      label: "Needs Action",
-      fn: (p) => {
-        const pub = p.public_fields;
-        if (pub.status === "failed" || pub.status === "unprovisioned") return true;
-        if (pub.status === "no_pr" && pub.cluster_telemetry.jobs_tot === 0) return true;
-        if (state.organizerMode && p.organizer_fields) {
-          const lf = p.organizer_fields.lineage_flag;
-          if (lf === "needs_oral_check" || lf === "unsubmitted_clone") return true;
-        }
-        return false;
-      },
+      id: "exploring",
+      label: "Exploring / Unranked",
+      fn: (p) => p.public_fields.status !== "passed",
     },
   ];
 
@@ -753,6 +911,7 @@
         pub.stack || "",
         pub.archetype,
         pub.archetype_zh,
+        getRoleFit(p).label,
         pub.status_badge,
       ];
       if (state.organizerMode && p.organizer_fields) {
@@ -773,6 +932,8 @@
       if (key === "handle") return pub.github_login.toLowerCase();
       if (key === "ms") return pub.median_ms != null ? pub.median_ms : 1e9;
       if (key === "avg_v2") return pub.avg_v2;
+      if (key === "tech_avg") return pub.tech_avg;
+      if (key === "agentic_avg") return pub.agentic_avg;
       if (key === "jobs") return pub.cluster_telemetry.jobs_tot;
       if (key === "ssh") return pub.cluster_telemetry.ssh_tot;
       if (pub.scores_v2[key] != null) return pub.scores_v2[key];
@@ -815,7 +976,7 @@
       ...DATA.axes.map((a) => ({ key: a.key, label: a.short, align: "right" })),
       { key: "jobs", label: "Jobs", align: "right" },
       { key: "ssh", label: "SSH", align: "right" },
-      { key: "arch", label: "Archetype", align: "left", nosort: true },
+      { key: "arch", label: "Best-Fit Role", align: "left", nosort: true },
     ];
 
     $("roster-thead").innerHTML = `<tr>${cols
@@ -857,6 +1018,7 @@
           })
           .join("");
 
+        const roleFit = getRoleFit(p);
         return `
           <tr class="${selCls} ${focCls}" data-row-id="${esc(p.id)}">
             <td>${pub.rank != null ? pub.rank : "—"}</td>
@@ -867,7 +1029,7 @@
             ${axisCells}
             <td>${pub.cluster_telemetry.jobs_tot}</td>
             <td>${pub.cluster_telemetry.ssh_tot}</td>
-            <td class="left"><span style="color:var(--ink-2)">${esc(pub.archetype)}</span></td>
+            <td class="left"><span class="role-tag ${roleFit.cls}">${esc(roleFit.label)}</span></td>
           </tr>`;
       })
       .join("");
@@ -915,9 +1077,10 @@
 
         const hpcPct = Math.max(0, Math.min(100, pub.tech_avg * 10));
         const agPct = Math.max(0, Math.min(100, pub.agentic_avg * 10));
+        const roleFit = getRoleFit(p);
         const compareBtnContent = col
-          ? `<span class="chip-swatch" style="background:${col.stroke}"></span><span>✓ In Radar</span>`
-          : `<span>+ Compare</span>`;
+          ? `<span class="chip-swatch" style="background:${col.stroke}"></span><span>✓ In Squad</span>`
+          : `<span>+ Add to Squad</span>`;
 
         return `
           <article class="roster-card ${selCls} ${focCls}" data-card-id="${esc(p.id)}">
@@ -930,7 +1093,7 @@
                 </div>
                 <div class="rc-badges">
                   ${prHtml}
-                  <span class="rc-arch">${esc(pub.archetype)}</span>
+                  <span class="role-tag ${roleFit.cls}">${esc(roleFit.label)}</span>
                 </div>
               </div>
               ${msHtml}
@@ -981,7 +1144,7 @@
         state.focusedId = state.selectedIds[0] || id;
       }
     } else {
-      if (state.selectedIds.length >= 4) {
+      if (state.selectedIds.length >= MAX_SQUAD) {
         state.selectedIds.shift();
       }
       state.selectedIds.push(id);
@@ -991,10 +1154,10 @@
   }
 
   function applyPreset(presetId) {
-    const preset = DATA.presets.find((p) => p.id === presetId);
+    const preset = CONTESTANT_PRESETS.find((p) => p.id === presetId) || DATA.presets.find((p) => p.id === presetId);
     if (!preset) return;
     state.activePresetId = preset.id;
-    state.selectedIds = preset.handles.filter((h) => byId.has(h)).slice(0, 4);
+    state.selectedIds = preset.handles.filter((h) => byId.has(h)).slice(0, MAX_SQUAD);
     state.focusedId = state.selectedIds[0] || state.focusedId;
     state.viewMode = preset.mode || "v2";
     renderAll();
@@ -1138,6 +1301,11 @@
     $("tab-mode-compare").setAttribute("aria-selected", String(isCompare));
     $("old-radar-col").hidden = !isCompare;
     $("radar-stage").classList.toggle("compare-mode", isCompare);
+    const hullBtn = $("btn-hull-toggle");
+    if (hullBtn) {
+      hullBtn.classList.toggle("active", state.showHull);
+      hullBtn.setAttribute("aria-pressed", String(state.showHull));
+    }
 
     const privBtn = $("btn-privacy-toggle");
     privBtn.classList.toggle("organizer", state.organizerMode);
@@ -1151,6 +1319,7 @@
   function renderAll() {
     renderViewModeControls();
     renderPresets();
+    renderSquadSynergy();
     renderNewRadarSvg();
     if (state.viewMode === "compare") {
       renderOldRadarSvg();
@@ -1218,6 +1387,22 @@
 
     $("tab-mode-v2").addEventListener("click", () => setViewMode("v2"));
     $("tab-mode-compare").addEventListener("click", () => setViewMode("compare"));
+    const hullBtn = $("btn-hull-toggle");
+    if (hullBtn) {
+      hullBtn.addEventListener("click", () => {
+        state.showHull = !state.showHull;
+        renderAll();
+      });
+    }
+    const synHost = $("squad-synergy");
+    if (synHost) {
+      synHost.addEventListener("click", (e) => {
+        const addBtn = e.target.closest("[data-add-squad]");
+        if (addBtn) {
+          toggleOverlay(addBtn.dataset.addSquad);
+        }
+      });
+    }
     $("btn-clear-overlay").addEventListener("click", () => {
       state.activePresetId = null;
       state.selectedIds = [];
