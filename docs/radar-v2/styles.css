@@ -669,6 +669,7 @@ code {
   background: var(--paper-alt);
   color: var(--ink);
   white-space: nowrap;
+  word-break: keep-all;
 }
 
 .title-pill .t-zh {
@@ -1400,6 +1401,8 @@ details[open] > .accordion-summary::after {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .ev-score {
@@ -1836,6 +1839,36 @@ details[open] > .accordion-summary::after {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+
+.matrix-axis-name {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.prev-best-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font: 600 11.5px/1.2 var(--mono);
+  white-space: nowrap;
+}
+
+.rc-ms.prev-best {
+  color: var(--warn);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.rc-ms.prev-best small {
+  font: 500 10px/1 var(--sans);
+  color: var(--ink-3);
 }
 
 .rc-btn.inspect-btn {

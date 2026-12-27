@@ -39,8 +39,8 @@
     {
       id: "dream5",
       label: "Sample 5-Seat Squad",
-      subtitle: "Balanced 5-seat ASC27 squad hitting 9.43/10 max 8-axis coverage across 4 complementary roles",
-      handles: ["wylited", "Benson-mk", "ngantszhang1008mc-create", "berkinarisoy", "wuallen57730"],
+      subtitle: "Realistic cross-tier ASC27 squad spanning all 5 roles: Frontier CUDA, Efficiency Sniper, Numerics Oracle, Rising CUDA & PyTorch Pipeline",
+      handles: ["Benson-mk", "ngantszhang1008mc-create", "wuallen57730", "mapsilon", "warmaster726"],
     },
     {
       id: "efficiency",
@@ -235,6 +235,16 @@
   }
 
   // ---------- KPI Strip ----------
+  function computeSquadCoverage(handles) {
+    const members = handles.map((id) => byId.get(id)).filter(Boolean);
+    if (members.length === 0) return 0;
+    const sum = DATA.axes.reduce((acc, ax) => {
+      const best = Math.max(...members.map((p) => Number(p.public_fields.scores_v2[ax.key] || 0)));
+      return acc + best;
+    }, 0);
+    return sum / DATA.axes.length;
+  }
+
   function renderKpis() {
     const s = DATA.summary_stats;
     const fastest = DATA.participants.find((p) => p.public_fields.rank === 1);
@@ -243,6 +253,13 @@
     const sub100 = DATA.participants.filter(
       (p) => p.public_fields.status === "passed" && p.public_fields.median_ms != null && p.public_fields.median_ms < 100
     ).length;
+    const otherRanked = Math.max(0, s.passing_latest - sub100);
+    const samplePreset = CONTESTANT_PRESETS.find((pr) => pr.id === "dream5");
+    const sampleCov = samplePreset ? computeSquadCoverage(samplePreset.handles) : 0;
+    const heroSummary = $("hero-pr-summary");
+    if (heroSummary) {
+      heroSummary.textContent = `${s.open_prs} submitted PRs (${s.total_registered} registered)`;
+    }
     $("kpi-strip").innerHTML = `
       <div class="kpi-card">
         <div class="kpi-val accent-emerald">${fastestMs.toFixed(2)} ms Fastest</div>
@@ -250,18 +267,18 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-val accent-cyan">${s.passing_latest} Ranked Solvers</div>
-        <div class="kpi-lbl">${s.total_registered} registered on cluster</div>
+        <div class="kpi-lbl">${s.open_prs} PRs submitted · ${s.total_registered} registered</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val accent-coral">${sub100} Sub-100 ms CUDA</div>
-        <div class="kpi-lbl">Custom kernels · 4 HPC + 4 agentic axes</div>
+        <div class="kpi-lbl">Custom kernels · ${otherRanked} PyTorch &amp; baseline</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val accent-amber">9.43 / 10 Peak Squad</div>
-        <div class="kpi-lbl">Max 5-seat hull across all 8 axes</div>
+        <div class="kpi-val accent-amber">${sampleCov.toFixed(2)} / 10 Sample Squad</div>
+        <div class="kpi-lbl">Cross-tier 5-role hull · test up to 5 seats</div>
       </div>
     `;
-    $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.total_registered} participants`;
+    $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.open_prs} PRs (${s.total_registered} registered)`;
   }
 
   // ---------- Presets & Overlay Chips ----------
@@ -304,6 +321,13 @@
   }
 
   // ---------- Squad Synergy & Complementary Teammate Recommender ----------
+  function getTierBand(p) {
+    const rk = p.public_fields.rank;
+    if (rk != null && rk <= 6) return "frontier";
+    if (rk != null && rk <= 14) return "rising";
+    return "framework";
+  }
+
   function renderSquadSynergy() {
     const host = $("squad-synergy");
     if (!host) return;
@@ -326,11 +350,12 @@
     const sortedAxes = [...DATA.axes].sort((a, b) => maxPerAxis[a.key] - maxPerAxis[b.key]);
     const weakest = sortedAxes[0];
     const roles = new Set(selected.map((p) => getRoleFit(p).label));
+    const tiers = new Set(selected.map((p) => getTierBand(p)));
 
     let suggestHtml = "";
     if (selected.length < MAX_SQUAD) {
       const selSet = new Set(state.selectedIds);
-      const candidates = DATA.participants
+      const pool = DATA.participants
         .filter((p) => !selSet.has(p.id) && p.public_fields.status === "passed")
         .map((p) => {
           const sc = p.public_fields.scores_v2;
@@ -347,25 +372,106 @@
               }
             }
           }
-          const newRole = !roles.has(getRoleFit(p).label);
-          return { p, totalGain, bestAxis, bestDelta, newRole };
-        })
-        .filter((c) => c.totalGain > 0.05)
-        .sort((a, b) => b.bestDelta - a.bestDelta || b.totalGain - a.totalGain || Number(b.newRole) - Number(a.newRole))
-        .slice(0, 3);
+          const role = getRoleFit(p);
+          const tier = getTierBand(p);
+          return {
+            p,
+            totalGain,
+            bestAxis,
+            bestDelta,
+            role,
+            tier,
+            newRole: !roles.has(role.label),
+            newTier: !tiers.has(tier),
+          };
+        });
 
-      if (candidates.length > 0) {
-        const btns = candidates
-          .map(({ p, bestAxis, bestDelta }) => {
-            const pub = p.public_fields;
-            const axisLabel = bestAxis ? (SVG_SHORT_EN[bestAxis.key] || bestAxis.en) : "";
-            const gainTag = bestAxis ? `${axisLabel} +${bestDelta.toFixed(1)}` : getRoleFit(p).label;
-            return `<button type="button" class="suggest-btn" data-add-squad="${esc(p.id)}" title="Add ${esc(pub.github_login)} (${esc(getRoleFit(p).label)}) to raise ${esc(bestAxis ? bestAxis.en : 'coverage')}">+ ${esc(pub.github_login)} <small>${esc(gainTag)}</small></button>`;
+      const picked = [];
+      const pickedIds = new Set();
+      const take = (item, tag, reason) => {
+        if (!item || pickedIds.has(item.p.id) || picked.length >= 3) return;
+        pickedIds.add(item.p.id);
+        picked.push({ item, tag, reason });
+      };
+
+      // Slot 1: Best positive 8-axis radar coverage boost (prefer adding a new role on ties)
+      const covBest = [...pool]
+        .filter((c) => c.bestDelta > 0.05)
+        .sort((a, b) => b.bestDelta - a.bestDelta || b.totalGain - a.totalGain || Number(b.newRole) - Number(a.newRole))[0];
+      if (covBest) {
+        const axisLabel = SVG_SHORT_EN[covBest.bestAxis.key] || covBest.bestAxis.en;
+        take(covBest, `${axisLabel} +${covBest.bestDelta.toFixed(1)}`, `raise ${covBest.bestAxis.en}`);
+      }
+
+      // Slot 2: Best complementary role fit not yet in squad (prefer cross-tier teammates when frontier is covered)
+      const hasFrontier = tiers.has("frontier");
+      const rolePool = pool
+        .filter((c) => !pickedIds.has(c.p.id) && c.newRole)
+        .sort((a, b) => {
+          const aCross = hasFrontier && a.tier !== "frontier" ? 1 : 0;
+          const bCross = hasFrontier && b.tier !== "frontier" ? 1 : 0;
+          if (bCross !== aCross) return bCross - aCross;
+          if (b.newTier !== a.newTier) return Number(b.newTier) - Number(a.newTier);
+          return (
+            b.p.public_fields.scores_v2.efficiency +
+            b.p.public_fields.avg_v2 -
+            (a.p.public_fields.scores_v2.efficiency + a.p.public_fields.avg_v2)
+          );
+        });
+      if (rolePool[0]) {
+        take(rolePool[0], rolePool[0].role.label, `add ${rolePool[0].role.label} role`);
+      }
+
+      // Slot 3: Cross-tier teammate balance (surfaces Rising CUDA & PyTorch/Pipeline builders)
+      const targetTier = !tiers.has("framework")
+        ? "framework"
+        : !tiers.has("rising")
+        ? "rising"
+        : !tiers.has("frontier")
+        ? "frontier"
+        : null;
+      const tierPool = pool
+        .filter((c) => !pickedIds.has(c.p.id) && (targetTier ? c.tier === targetTier : c.tier !== "frontier"))
+        .sort((a, b) => {
+          if (b.newRole !== a.newRole) return Number(b.newRole) - Number(a.newRole);
+          return (
+            b.p.public_fields.avg_v2 +
+            b.p.public_fields.scores_v2.efficiency * 0.4 -
+            (a.p.public_fields.avg_v2 + a.p.public_fields.scores_v2.efficiency * 0.4)
+          );
+        });
+      if (tierPool[0]) {
+        const tLabel =
+          tierPool[0].tier === "framework"
+            ? `PyTorch · ${Math.round(tierPool[0].p.public_fields.median_ms)} ms`
+            : tierPool[0].tier === "rising"
+            ? `Rising CUDA · ${tierPool[0].p.public_fields.median_ms.toFixed(1)} ms`
+            : `Frontier · ${tierPool[0].p.public_fields.median_ms.toFixed(1)} ms`;
+        take(tierPool[0], tLabel, `cross-tier balance (${tierPool[0].role.label})`);
+      }
+
+      // Fill any remaining slot with highest efficiency/balance unused teammate
+      const fallbackPool = pool
+        .filter((c) => !pickedIds.has(c.p.id))
+        .sort((a, b) => b.totalGain - a.totalGain || b.p.public_fields.avg_v2 - a.p.public_fields.avg_v2);
+      for (const fb of fallbackPool) {
+        if (picked.length >= 3) break;
+        const fbTag = fb.bestAxis && fb.bestDelta > 0.05
+          ? `${SVG_SHORT_EN[fb.bestAxis.key] || fb.bestAxis.en} +${fb.bestDelta.toFixed(1)}`
+          : fb.role.label;
+        take(fb, fbTag, `add ${fb.role.label}`);
+      }
+
+      if (picked.length > 0) {
+        const btns = picked
+          .map(({ item, tag, reason }) => {
+            const pub = item.p.public_fields;
+            return `<button type="button" class="suggest-btn" data-add-squad="${esc(item.p.id)}" title="Add ${esc(pub.github_login)} (${esc(item.role.label)}) to ${esc(reason)}">+ ${esc(pub.github_login)} <small>${esc(tag)}</small></button>`;
           })
           .join("");
         suggestHtml = `
           <div class="synergy-suggest">
-            <span class="synergy-gap-note">Raise coverage:</span>
+            <span class="synergy-gap-note">Suggested teammates:</span>
             ${btns}
           </div>`;
       } else {
@@ -734,7 +840,7 @@
     const regHtml = pub.regimes_ms
       ? `Attn ${pub.regimes_ms.attention} / Diff ${pub.regimes_ms.diffusion} / Hot ${pub.regimes_ms.hotspot} ms`
       : pub.prev_best_ms
-      ? `Prior passing run: ${pub.prev_best_ms.toFixed(2)} ms`
+      ? `Prior verified pass: ${pub.prev_best_ms.toFixed(2)} ms (patching latest commit)`
       : "No official timing yet";
 
     const metaParts = [esc(pub.stack || "No PR stack"), esc(regHtml)];
@@ -816,7 +922,12 @@
       label: "PyTorch & Rising",
       fn: (p) => p.public_fields.status === "passed" && (p.public_fields.median_ms == null || p.public_fields.median_ms >= 100),
     },
-    { id: "exploring", label: "Exploring / Unranked", fn: (p) => p.public_fields.status !== "passed" },
+    { id: "patching", label: "Patching PR", fn: (p) => p.public_fields.status === "failed" },
+    {
+      id: "exploring",
+      label: "Exploring / No PR",
+      fn: (p) => p.public_fields.status !== "passed" && p.public_fields.status !== "failed",
+    },
   ];
 
   function getFilteredSortedParticipants() {
@@ -867,6 +978,7 @@
   function renderFilterChips() {
     $("filter-chips").innerHTML = FILTERS.map((f) => {
       const cnt = DATA.participants.filter(f.fn).length;
+      if (f.id !== "all" && cnt === 0) return "";
       return `<button type="button" class="filter-chip ${state.filter === f.id ? "active" : ""}" data-filter="${esc(f.id)}">${esc(f.label)} (${cnt})</button>`;
     }).join("");
   }
@@ -915,6 +1027,8 @@
         const msCell =
           pub.status === "passed"
             ? `<strong>${esc(fmtMs(pub.median_ms))}</strong>`
+            : pub.prev_best_ms != null
+            ? `<span class="prev-best-tag" title="Prior verified run passed at ${esc(fmtMs(pub.prev_best_ms))}; latest commit needs a patch">Prev ${esc(fmtMs(pub.prev_best_ms))}</span>`
             : `<span style="color:var(--ink-3)">${esc(pub.status_badge)}</span>`;
         const roleFit = getRoleFit(p);
         const leadTitle = getAchievementTitles(p)[0];
@@ -970,6 +1084,8 @@
         const msHtml =
           pub.status === "passed"
             ? `<div class="rc-ms">${esc(fmtMs(pub.median_ms))}</div>`
+            : pub.prev_best_ms != null
+            ? `<div class="rc-ms prev-best">Prev ${esc(fmtMs(pub.prev_best_ms))}<small>Patching latest</small></div>`
             : `<div class="rc-ms muted">${esc(pub.status_badge)}</div>`;
 
         const hpcPct = Math.max(0, Math.min(100, pub.tech_avg * 10));
