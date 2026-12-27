@@ -170,7 +170,7 @@
         <div class="kpi-lbl">Click up to 5 handles to check coverage</div>
       </div>
     `;
-    $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.total_registered} participants · Schema v${DATA.schema_version}`;
+    $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.total_registered} participants`;
   }
 
   // ---------- Presets & Overlay Chips ----------
@@ -415,7 +415,7 @@
         : "";
 
     host.innerHTML = `
-      <svg width="556" height="396" viewBox="0 0 556 396" role="img" aria-label="Radar 2.0 8-Axis Comparison Chart">
+      <svg width="556" height="396" viewBox="0 0 556 396" role="img" aria-label="Operation LegacyFlow 8-Axis Capability Radar">
         ${bgLeft}${bgRight}${rings}${spokes}${divider}${ticks}${hullPolygon}${polygons}${dots}${labels}${emptyHint}
       </svg>
     `;
@@ -775,7 +775,7 @@
       .join("");
 
     let oldStripHtml = "";
-    if (pub.old_radar && (state.viewMode === "compare" || state.organizerMode)) {
+    if (pub.old_radar && state.organizerMode) {
       const o = pub.old_radar;
       const scoreBits = DATA.old_axes
         .map((a) => `<span>${esc(a.en)}: <strong>${o.scores[a.key].toFixed(1)}</strong></span>`)
@@ -1267,14 +1267,14 @@
       lines.push(vals.map(csvEscape).join(","));
     }
     const modeTag = state.organizerMode ? "organizer" : "public";
-    downloadFile(`legacyflow-radar-v2-${modeTag}.csv`, lines.join("\n") + "\n", "text/csv;charset=utf-8");
+    downloadFile(`legacyflow-capability-radar-${modeTag}.csv`, lines.join("\n") + "\n", "text/csv;charset=utf-8");
   }
 
   function exportJson() {
     const payload = buildExportPayload();
     const modeTag = state.organizerMode ? "organizer" : "public";
     downloadFile(
-      `legacyflow-radar-v2-${modeTag}.json`,
+      `legacyflow-capability-radar-${modeTag}.json`,
       JSON.stringify(payload, null, 2) + "\n",
       "application/json;charset=utf-8"
     );
@@ -1294,13 +1294,6 @@
 
   // ---------- Master Render ----------
   function renderViewModeControls() {
-    const isCompare = state.viewMode === "compare";
-    $("tab-mode-v2").classList.toggle("active", !isCompare);
-    $("tab-mode-v2").setAttribute("aria-selected", String(!isCompare));
-    $("tab-mode-compare").classList.toggle("active", isCompare);
-    $("tab-mode-compare").setAttribute("aria-selected", String(isCompare));
-    $("old-radar-col").hidden = !isCompare;
-    $("radar-stage").classList.toggle("compare-mode", isCompare);
     const hullBtn = $("btn-hull-toggle");
     if (hullBtn) {
       hullBtn.classList.toggle("active", state.showHull);
@@ -1321,9 +1314,6 @@
     renderPresets();
     renderSquadSynergy();
     renderNewRadarSvg();
-    if (state.viewMode === "compare") {
-      renderOldRadarSvg();
-    }
     renderAxisReadout();
     renderOverlayMatrix();
     renderDetailCard();
@@ -1385,8 +1375,6 @@
       }
     });
 
-    $("tab-mode-v2").addEventListener("click", () => setViewMode("v2"));
-    $("tab-mode-compare").addEventListener("click", () => setViewMode("compare"));
     const hullBtn = $("btn-hull-toggle");
     if (hullBtn) {
       hullBtn.addEventListener("click", () => {

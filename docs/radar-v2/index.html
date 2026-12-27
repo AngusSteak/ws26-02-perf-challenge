@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Radar 2.0 · Operation LegacyFlow 8-Axis Evaluation</title>
+  <title>Capability Radar · Operation LegacyFlow Hall of Fame</title>
   <meta name="description" content="Contestant Hall of Fame and 5-seat ASC27 squad builder across all 37 Operation LegacyFlow participants on an 8-axis HPC and agentic radar.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
         <svg width="22" height="18" viewBox="0 0 35 28" aria-hidden="true">
           <path fill="currentColor" d="M0 26 14 2h6L6 26zm10 0L22 5l3 5-9 16zm10 0 7-12 7 12z"/>
         </svg>
-        <span>HKUST ASC <span class="brand-version">· Radar 2.0</span></span>
+        <span>HKUST ASC <span class="brand-version">· Capability Radar</span></span>
       </a>
       <div id="site-menu" class="site-menu">
         <nav class="series-nav" aria-label="LegacyFlow series">
@@ -69,23 +69,11 @@
         <div class="preset-bar" id="preset-bar" role="group" aria-label="Comparison presets"></div>
         <div class="view-controls">
           <button type="button" id="btn-hull-toggle" class="hull-toggle active" aria-pressed="true" title="Show combined max coverage envelope across selected teammates">Squad Hull</button>
-          <div class="segmented" role="tablist" aria-label="Radar view mode">
-            <button type="button" id="tab-mode-v2" class="seg-btn active" role="tab" aria-selected="true">8-Axis Radar</button>
-            <button type="button" id="tab-mode-compare" class="seg-btn" role="tab" aria-selected="false">Compare Old 5</button>
-          </div>
           <a class="roster-link" href="#roster">龍虎榜 ↓</a>
         </div>
       </div>
 
       <div class="radar-stage" id="radar-stage">
-        <div class="radar-canvas-col" id="old-radar-col" hidden>
-          <div class="canvas-head">
-            <span class="canvas-title">Old 5-Axis Rubric (0–5 · Saturated)</span>
-            <span class="canvas-badge warn">Legacy Grader</span>
-          </div>
-          <div class="svg-host" id="old-radar-host"></div>
-        </div>
-
         <div class="radar-canvas-col" id="new-radar-col">
           <div class="canvas-head">
             <span class="hl-agentic">◀ Agentic / Loop</span>
@@ -158,28 +146,28 @@
 
     <details id="diagnostic-banner" class="diag-accordion methodology-note">
       <summary class="accordion-summary">
-        <span>Scoring Methodology · Why an 8-Axis Log Scale Instead of the Legacy 0–5 Rubric?</span>
+        <span>How Scores Work · 8-Axis Capability &amp; Squad Coverage Rubric</span>
         <span class="canvas-sub">Methodology</span>
       </summary>
       <div class="diagnostic-banner">
         <div class="diag-card diag-warn">
-          <div class="diag-title">De-saturated 0–10 Log Scale</div>
-          <p>On the legacy 0–5 rubric, 12 CUDA solvers spanning <strong>10.78 ms to 71.02 ms</strong> (a 6.6× gap) all hit the <code>5.0</code> ceiling. The log scale separates every tier cleanly for teammate comparison.</p>
+          <div class="diag-title">0–10 Log-Scaled Performance</div>
+          <p>Runtime is scored on a continuous <code>0–10</code> log scale from the 44.3 s CPU baseline down to 10.78 ms, keeping clear separation across NumPy, PyTorch, mid-tier CUDA, and frontier solvers.</p>
         </div>
         <div class="diag-card diag-bug">
-          <div class="diag-title">4 HPC + 4 Agentic Dimensions</div>
-          <p>Balances silicon skills (Perf, HW &amp; Sys, Algo &amp; Numerics, Resilience) with workflow strengths (Harness &amp; Loop, Red-Team Rigor, Compute Discipline, Independence).</p>
+          <div class="diag-title">4 HPC + 4 Agentic Axes</div>
+          <p>Balances silicon craft (Perf, HW &amp; Sys, Algo &amp; Numerics, Resilience) with modern engineering workflow (Harness &amp; Loop, Red-Team Rigor, Compute Discipline, Independence).</p>
         </div>
         <div class="diag-card diag-bug">
-          <div class="diag-title">Cleaned Legacy Parser Edge Cases</div>
-          <p>Removed static comment false positives (3 entries) and empty-response fallbacks (2 entries) so scores reflect verified benchmark timing, code craft, and cluster telemetry.</p>
+          <div class="diag-title">5-Seat Squad Coverage</div>
+          <p>Select up to 5 participants to trace the combined team envelope (per-axis maximum across teammates) and spot complementary roles when forming an ASC27 squad.</p>
         </div>
       </div>
     </details>
   </main>
 
   <footer class="wrap footer">
-    <div>HKUST ASC27 · Operation LegacyFlow Radar 2.0 Engine · Zero-dependency interactive dashboard</div>
+    <div>HKUST ASC27 · Operation LegacyFlow Capability Radar · Hall of Fame &amp; Squad Builder</div>
     <div id="footer-meta"></div>
   </footer>
 
