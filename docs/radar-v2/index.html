@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Radar 2.0 · Operation LegacyFlow 8-Axis Evaluation</title>
-  <meta name="description" content="Unified 8-axis log-desaturated capability and agentic telemetry radar across all 33 Operation LegacyFlow participants.">
+  <meta name="description" content="Unified 8-axis log-desaturated capability and agentic telemetry radar across all 34 Operation LegacyFlow participants.">
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script defer src="data.js"></script>
   <script defer src="app.js"></script>
@@ -112,15 +115,15 @@
         <div class="diagnostic-banner">
           <div class="diag-card diag-warn">
             <div class="diag-title">Old Rubric Ceiling Saturation</div>
-            <p>9 CUDA solvers from <strong>11.69 ms to 55.52 ms</strong> (a 4.75× spread) all received <code>gpu=5.0</code>, with 8 tied at <code>5/5/5</code>.</p>
+            <p>12 CUDA solvers from <strong>10.78 ms to 71.02 ms</strong> (a 6.6× spread) all received <code>gpu=5.0</code>, with 10 tied at <code>5/5/5</code>.</p>
           </div>
           <div class="diag-card diag-bug">
             <div class="diag-title">Fixed Bug #1: Comment False Positive</div>
-            <p>Old static regex matched <code>requests</code> inside C++ comments in <strong>#10</strong> and <strong>#18</strong>, wrongly capping <code>engineering=2.0</code>.</p>
+            <p>Old static regex matched <code>requests</code> inside C++ comments in <strong>#10</strong>, <strong>#18</strong>, and <strong>#33</strong>, wrongly capping <code>engineering=2.0</code>.</p>
           </div>
           <div class="diag-card diag-bug">
             <div class="diag-title">Fixed Bug #2: Silent All-Zero LLM</div>
-            <p><strong>#6 Englanddriver</strong> passed at 548.8 ms but silently saved <code>0/0/0/0/0</code> on an empty API response. Now raises &amp; falls back cleanly.</p>
+            <p>2 passing entries (<strong>#6</strong> and <strong>#31</strong>) silently saved <code>0/0/0/0/0</code> on an empty API response. Now raises &amp; falls back cleanly.</p>
           </div>
         </div>
       </details>
@@ -128,10 +131,10 @@
 
     <section class="panel detail-section" id="detail-section" tabindex="-1" aria-label="Focused Participant Evidence Card"></section>
 
-    <section class="panel table-section" id="roster" aria-label="All 33 Participants">
+    <section class="panel table-section" id="roster" aria-label="All 34 Participants">
       <div class="roster-heading">
         <h2>Participants</h2>
-        <span class="table-count" id="table-count" aria-live="polite">33 / 33</span>
+        <span class="table-count" id="table-count" aria-live="polite">34 / 34</span>
         <a class="roster-link" href="#top">Radar ↑</a>
       </div>
       <div class="table-toolbar">

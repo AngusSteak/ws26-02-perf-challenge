@@ -8,17 +8,17 @@
   }
 
   const SERIES_COLORS = [
-    { stroke: "#38bdf8", fill: "rgba(56, 189, 248, 0.18)", name: "cyan" },
-    { stroke: "#f59e0b", fill: "rgba(245, 158, 11, 0.17)", name: "amber" },
-    { stroke: "#34d399", fill: "rgba(52, 211, 153, 0.17)", name: "emerald" },
-    { stroke: "#fb7185", fill: "rgba(251, 113, 133, 0.17)", name: "coral" },
+    { stroke: "#a13e22", fill: "rgba(161, 62, 34, 0.14)", name: "terracotta" },
+    { stroke: "#1f6075", fill: "rgba(31, 96, 117, 0.14)", name: "slate" },
+    { stroke: "#3a6b35", fill: "rgba(58, 107, 53, 0.14)", name: "sage" },
+    { stroke: "#7a4458", fill: "rgba(122, 68, 88, 0.14)", name: "maroon" },
   ];
 
   const ANGLES_V2_DEG = [-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5];
   const ANGLES_OLD_DEG = [-90, -18, 54, 126, 198];
 
   const PRESET_SHORT_LABELS = {
-    top4: "Top 4 Sub-16ms",
+    top4: "Top 4 Sub-15ms",
     efficiency: "Efficiency Monsters",
     old_broke: "Old 5-Axis Bug",
     leap_vs_plateau: "CUDA vs PyTorch",
@@ -102,7 +102,7 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-val accent-amber">${s.old_saturated_gpu5} → 0 Saturated</div>
-        <div class="kpi-lbl">Old 5/5/5 broken (11.7–55.5 ms)</div>
+        <div class="kpi-lbl">${s.old_saturated_555} tied at 5/5/5 (10.8–71.0 ms)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-val accent-coral">${s.old_false_positive_caps + s.old_silent_zero_bugs} Bugs Fixed</div>
@@ -132,7 +132,7 @@
     const active = DATA.presets.find((p) => p.id === state.activePresetId);
     $("preset-caption").textContent = active
       ? active.subtitle
-      : "Custom overlay — click any row in the 33-participant table to add/remove (max 4).";
+      : `Custom overlay — click any row in the ${DATA.participants.length}-participant table to add/remove (max 4).`;
 
     const chips = $("overlay-chips");
     const selected = getSelectedParticipants();
@@ -167,31 +167,31 @@
     const axes = DATA.axes;
     const selected = getSelectedParticipants();
 
-    const bgLeft = `<path d="M ${cx} ${cy - radius} A ${radius} ${radius} 0 0 0 ${cx} ${cy + radius} Z" fill="rgba(56, 189, 248, 0.065)" />`;
-    const bgRight = `<path d="M ${cx} ${cy - radius} A ${radius} ${radius} 0 0 1 ${cx} ${cy + radius} Z" fill="rgba(245, 158, 11, 0.065)" />`;
+    const bgLeft = `<path d="M ${cx} ${cy - radius} A ${radius} ${radius} 0 0 0 ${cx} ${cy + radius} Z" fill="rgba(31, 96, 117, 0.048)" />`;
+    const bgRight = `<path d="M ${cx} ${cy - radius} A ${radius} ${radius} 0 0 1 ${cx} ${cy + radius} Z" fill="rgba(161, 62, 34, 0.048)" />`;
 
     const rings = [10, 8, 6, 4, 2]
       .map((lvl) => {
         const r = (radius * lvl) / 10;
         const pts = ANGLES_V2_DEG.map((a) => polar(cx, cy, r, a).map((n) => n.toFixed(1)).join(",")).join(" ");
-        const stroke = lvl === 10 ? "#33476b" : "#1e2d4a";
-        const sw = lvl === 10 ? "1.5" : "1";
+        const stroke = lvl === 10 ? "#c8c2b7" : "#e5e0d7";
+        const sw = lvl === 10 ? "1.4" : "1";
         return `<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
       })
       .join("");
 
     const spokes = ANGLES_V2_DEG.map((a, idx) => {
       const [x2, y2] = polar(cx, cy, radius, a);
-      const hemiStroke = axes[idx].hemisphere === "technical" ? "rgba(245,158,11,0.28)" : "rgba(56,189,248,0.28)";
+      const hemiStroke = axes[idx].hemisphere === "technical" ? "rgba(161,62,34,0.22)" : "rgba(31,96,117,0.22)";
       return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${hemiStroke}" stroke-width="1" />`;
     }).join("");
 
-    const divider = `<line x1="${cx}" y1="${cy - radius - 20}" x2="${cx}" y2="${cy + radius + 20}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4" />`;
+    const divider = `<line x1="${cx}" y1="${cy - radius - 20}" x2="${cx}" y2="${cy + radius + 20}" stroke="#b5afa4" stroke-width="1.2" stroke-dasharray="3 4" />`;
 
     const ticks = [2, 4, 6, 8, 10]
       .map((lvl) => {
         const ty = cy - (radius * lvl) / 10 + 3.5;
-        return `<text x="${cx + 5}" y="${ty.toFixed(1)}" fill="#64748b" font-size="9.5" font-family="var(--mono)">${lvl}</text>`;
+        return `<text x="${cx + 5}" y="${ty.toFixed(1)}" fill="#8a857b" font-size="9.5" font-family="var(--mono)">${lvl}</text>`;
       })
       .join("");
 
@@ -220,7 +220,7 @@
             const v = Math.max(0, Math.min(10, Number(scores[ax.key] || 0)));
             const [x, y] = polar(cx, cy, (radius * v) / 10, ANGLES_V2_DEG[aIdx]);
             return `
-              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" fill="${col.stroke}" stroke="#0b1120" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="v2" />
+              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" fill="${col.stroke}" stroke="#ffffff" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="v2" />
               <circle class="radar-vertex-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="transparent" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="v2" />`;
           })
           .join("");
@@ -238,7 +238,7 @@
         const anchor = isRight ? "start" : "end";
         const xAdj = isRight ? lx + 5 : lx - 5;
         const yAdj = ly + (sinVal > 0.6 ? 12 : sinVal < -0.6 ? -12 : -2);
-        const enColor = ax.hemisphere === "technical" ? "#fde68a" : "#bae6fd";
+        const enColor = ax.hemisphere === "technical" ? "#8c331a" : "#184d5e";
         const isActive = state.pinnedAxis && state.pinnedAxis.chartType === "v2" && state.pinnedAxis.axisKey === ax.key;
         const hitW = 132;
         const hitX = isRight ? xAdj - 5 : xAdj - hitW + 5;
@@ -249,14 +249,14 @@
           <g class="radar-axis-label ${hemiCls} ${activeCls}" data-axis="${esc(ax.key)}" data-chart="v2" role="button" tabindex="0" aria-label="Inspect ${esc(ax.en)}">
             <rect class="axis-hit-bg" x="${hitX.toFixed(1)}" y="${hitY.toFixed(1)}" width="${hitW}" height="34" rx="7" fill="transparent" stroke="transparent" stroke-width="1" />
             <text x="${xAdj.toFixed(1)}" y="${yAdj.toFixed(1)}" text-anchor="${anchor}" fill="${enColor}" font-size="12" font-weight="700">${esc(ax.en)}</text>
-            <text x="${xAdj.toFixed(1)}" y="${(yAdj + 14).toFixed(1)}" text-anchor="${anchor}" fill="#8fa1bf" font-size="10.5">${esc(ax.zh)}</text>
+            <text x="${xAdj.toFixed(1)}" y="${(yAdj + 14).toFixed(1)}" text-anchor="${anchor}" fill="#78746b" font-size="10.5">${esc(ax.zh)}</text>
           </g>`;
       })
       .join("");
 
     const emptyHint =
       selected.length === 0
-        ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#64748b" font-size="13">Select a preset or click rows below to plot</text>`
+        ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#78746b" font-size="13">Select a preset or click rows below to plot</text>`
         : "";
 
     host.innerHTML = `
@@ -279,19 +279,19 @@
       .map((lvl) => {
         const r = (radius * lvl) / 5;
         const pts = ANGLES_OLD_DEG.map((a) => polar(cx, cy, r, a).map((n) => n.toFixed(1)).join(",")).join(" ");
-        return `<polygon points="${pts}" fill="${lvl === 5 ? "rgba(245,158,11,0.04)" : "none"}" stroke="${lvl === 5 ? "#33476b" : "#1e2d4a"}" stroke-width="${lvl === 5 ? "1.5" : "1"}" />`;
+        return `<polygon points="${pts}" fill="${lvl === 5 ? "rgba(154,91,19,0.04)" : "none"}" stroke="${lvl === 5 ? "#c8c2b7" : "#e5e0d7"}" stroke-width="${lvl === 5 ? "1.4" : "1"}" />`;
       })
       .join("");
 
     const spokes = ANGLES_OLD_DEG.map((a) => {
       const [x2, y2] = polar(cx, cy, radius, a);
-      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#24344d" stroke-width="1" />`;
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ddd8ce" stroke-width="1" />`;
     }).join("");
 
     const ticks = [1, 2, 3, 4, 5]
       .map((lvl) => {
         const ty = cy - (radius * lvl) / 5 + 3.5;
-        return `<text x="${cx + 6}" y="${ty.toFixed(1)}" fill="#64748b" font-size="10" font-family="var(--mono)">${lvl}</text>`;
+        return `<text x="${cx + 6}" y="${ty.toFixed(1)}" fill="#8a857b" font-size="10" font-family="var(--mono)">${lvl}</text>`;
       })
       .join("");
 
@@ -321,7 +321,7 @@
             const v = Math.max(0, Math.min(5, Number(old.scores[ax.key] || 0)));
             const [x, y] = polar(cx, cy, (radius * v) / 5, ANGLES_OLD_DEG[aIdx]);
             return `
-              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col.stroke}" stroke="#0b1120" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="old" />
+              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col.stroke}" stroke="#ffffff" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="old" />
               <circle class="radar-vertex-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="transparent" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="old" />`;
           })
           .join("");
@@ -344,8 +344,8 @@
         return `
           <g class="radar-axis-label ${isActive ? "active-axis" : ""}" data-axis="${esc(ax.key)}" data-chart="old" role="button" tabindex="0" aria-label="Inspect old ${esc(ax.en)}">
             <rect class="axis-hit-bg" x="${hitX.toFixed(1)}" y="${(ly - 14).toFixed(1)}" width="${hitW}" height="34" rx="7" fill="transparent" stroke="transparent" stroke-width="1" />
-            <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#e2e8f0" font-size="12" font-weight="700">${esc(ax.en)}</text>
-            <text x="${lx}" y="${ly + 14}" text-anchor="${anchor}" fill="#8fa1bf" font-size="10.5">${esc(ax.zh)}</text>
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#151514" font-size="12" font-weight="700">${esc(ax.en)}</text>
+            <text x="${lx}" y="${ly + 14}" text-anchor="${anchor}" fill="#78746b" font-size="10.5">${esc(ax.zh)}</text>
           </g>`;
       })
       .join("");
@@ -354,7 +354,7 @@
       (p.public_fields.old_radar?.diagnostic_flags || []).includes("false_positive_requests_cap")
     );
     const bugCallout = hasBugCap
-      ? `<text x="${cx - radius - 14}" y="${cy - 6}" text-anchor="end" fill="#fb7185" font-size="10.5" font-weight="700" font-family="var(--mono)">⚠ capped @ 2.0</text>`
+      ? `<text x="${cx - radius - 14}" y="${cy - 6}" text-anchor="end" fill="#a63232" font-size="10.5" font-weight="700" font-family="var(--mono)">⚠ capped @ 2.0</text>`
       : "";
 
     host.innerHTML = `
@@ -606,7 +606,7 @@
       .map((ax) => {
         const v = pub.scores_v2[ax.key];
         const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
-        const barCol = ax.hemisphere === "technical" ? "#f59e0b" : "#38bdf8";
+        const barCol = ax.hemisphere === "technical" ? "var(--tech)" : "var(--agentic)";
         return `
           <div class="ev-card ${hemiCls}">
             <div class="ev-top">
@@ -665,7 +665,7 @@
             <div class="org-field"><div class="org-field-lbl">Slurm C/F/T · Bash Hist</div>${org.jobs_completed}/${org.jobs_failed}/${org.jobs_timeout} · ${org.bash_history_lines} lines</div>
           </div>
           <p class="lineage-note"><strong>Lineage Assessment:</strong> ${esc(org.lineage_note)}</p>
-          <div class="org-field-lbl" style="margin-bottom:6px;color:#fde68a">Tailored 3-Question Oral Interview Guide</div>
+          <div class="org-field-lbl" style="margin-bottom:6px;color:var(--warn)">Tailored 3-Question Oral Interview Guide</div>
           <ol class="oral-list">${questions}</ol>
         </div>`;
     }
@@ -689,8 +689,8 @@
         </div>
         <div class="detail-metrics">
           <div class="mini-stat"><div class="mini-stat-val">${pub.avg_v2.toFixed(2)}</div><div class="mini-stat-lbl">8-Axis Avg</div></div>
-          <div class="mini-stat"><div class="mini-stat-val" style="color:#fcd34d">${pub.tech_avg.toFixed(2)}</div><div class="mini-stat-lbl">Tech Avg (R4)</div></div>
-          <div class="mini-stat"><div class="mini-stat-val" style="color:#7dd3fc">${pub.agentic_avg.toFixed(2)}</div><div class="mini-stat-lbl">Agentic Avg (L4)</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--tech)">${pub.tech_avg.toFixed(2)}</div><div class="mini-stat-lbl">Tech Avg (R4)</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--agentic)">${pub.agentic_avg.toFixed(2)}</div><div class="mini-stat-lbl">Agentic Avg (L4)</div></div>
           <div class="mini-stat"><div class="mini-stat-val">${tel.jobs_tot} / ${tel.ssh_tot}</div><div class="mini-stat-lbl">Jobs / SSH (${tel.short60_pct}% &lt;60s)</div></div>
         </div>
       </div>
@@ -705,10 +705,10 @@
     }
   }
 
-  // ---------- 33-Participant Table ----------
+  // ---------- Participant Table ----------
   const FILTERS = [
-    { id: "all", label: "All 33", fn: () => true },
-    { id: "graded", label: "Graded 21", fn: (p) => p.public_fields.status === "passed" },
+    { id: "all", label: "All", fn: () => true },
+    { id: "graded", label: "Passing", fn: (p) => p.public_fields.status === "passed" },
     {
       id: "top_cuda",
       label: "Top CUDA <60ms",
@@ -944,12 +944,12 @@
               <div class="rc-bars">
                 <div class="rc-bar-line">
                   <span class="lbl-hpc">HPC</span>
-                  <div class="bar-track"><div class="bar-fill" style="width:${hpcPct}%;background:#f59e0b"></div></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${hpcPct}%;background:var(--tech)"></div></div>
                   <span class="rc-bar-num">${pub.tech_avg.toFixed(1)}</span>
                 </div>
                 <div class="rc-bar-line">
                   <span class="lbl-ag">Agentic</span>
-                  <div class="bar-track"><div class="bar-fill" style="width:${agPct}%;background:#38bdf8"></div></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${agPct}%;background:var(--agentic)"></div></div>
                   <span class="rc-bar-num">${pub.agentic_avg.toFixed(1)}</span>
                 </div>
               </div>
