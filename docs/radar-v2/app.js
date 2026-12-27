@@ -3,50 +3,56 @@
 
   const DATA = window.RADAR_V2_DATA;
   if (!DATA || !Array.isArray(DATA.participants)) {
-    console.error("RADAR_V2_DATA missing.");
+    console.error("Capability Radar dataset missing.");
     return;
   }
 
   const SERIES_COLORS = [
-    { stroke: "#a13e22", fill: "rgba(161, 62, 34, 0.14)", name: "terracotta" },
-    { stroke: "#1f6075", fill: "rgba(31, 96, 117, 0.14)", name: "slate" },
-    { stroke: "#3a6b35", fill: "rgba(58, 107, 53, 0.14)", name: "sage" },
-    { stroke: "#7a4458", fill: "rgba(122, 68, 88, 0.14)", name: "maroon" },
-    { stroke: "#9a6316", fill: "rgba(154, 99, 22, 0.14)", name: "ochre" },
+    { stroke: "#a13e22", fill: "rgba(161, 62, 34, 0.16)", name: "terracotta" },
+    { stroke: "#1f6075", fill: "rgba(31, 96, 117, 0.16)", name: "slate" },
+    { stroke: "#3a6b35", fill: "rgba(58, 107, 53, 0.16)", name: "sage" },
+    { stroke: "#7a4458", fill: "rgba(122, 68, 88, 0.16)", name: "maroon" },
+    { stroke: "#9a6316", fill: "rgba(154, 99, 22, 0.16)", name: "ochre" },
   ];
   const MAX_SQUAD = 5;
 
-  const ANGLES_V2_DEG = [-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5];
-  const ANGLES_OLD_DEG = [-90, -18, 54, 126, 198];
+  const ANGLES_DEG = [-67.5, -22.5, 22.5, 67.5, 112.5, 157.5, -157.5, -112.5];
+
+  const SVG_SHORT_EN = {
+    perf: "Perf",
+    hw_sys: "HW & Sys",
+    algo_num: "Algo/Math",
+    resilience: "Resilience",
+    independence: "Originality",
+    efficiency: "Efficiency",
+    redteam: "Red-Team",
+    harness: "Harness",
+  };
 
   const CONTESTANT_PRESETS = [
     {
       id: "top4",
       label: "Top 4 Hall of Fame",
-      subtitle: "Fastest 4 ranked solvers (10.78–14.68 ms) — compare top strengths across all 8 axes",
+      subtitle: "Fastest 4 ranked solvers (10.78–14.68 ms) — click any handle chip to focus its polygon",
       handles: ["wylited", "Benson-mk", "Tyrcnex", "nooobkevin"],
-      mode: "v2",
     },
     {
       id: "dream5",
       label: "Sample 5-Seat Squad",
-      subtitle: "Example 5-person ASC27 team blending Kernel Lead, Efficiency Sniper, Balanced CUDA & Rising Builder",
-      handles: ["wylited", "ngantszhang1008mc-create", "Hassan1278", "oak-23", "warmaster726"],
-      mode: "v2",
+      subtitle: "Balanced 5-seat ASC27 squad hitting 9.43/10 max 8-axis coverage across 4 complementary roles",
+      handles: ["wylited", "Benson-mk", "ngantszhang1008mc-create", "berkinarisoy", "wuallen57730"],
     },
     {
       id: "efficiency",
       label: "Efficiency Snipers",
       subtitle: "High speedup per GPU-minute — disciplined cluster teammates across CUDA tiers",
       handles: ["ngantszhang1008mc-create", "huangjerry114514", "Benson-mk", "berkinarisoy"],
-      mode: "v2",
     },
     {
       id: "leap_vs_plateau",
       label: "CUDA vs PyTorch Tiers",
       subtitle: "Frontier CUDA (<17 ms) vs mid-tier NVRTC (96 ms) vs PyTorch plateau (~516 ms)",
       handles: ["wylited", "berkinarisoy", "mapsilon", "cuong123-tech"],
-      mode: "v2",
     },
   ];
 
@@ -56,14 +62,13 @@
     selectedIds: ["wylited", "Benson-mk", "Tyrcnex", "nooobkevin"],
     focusedId: "wylited",
     activePresetId: "top4",
-    viewMode: "v2", // "v2" | "compare"
     showHull: true,
-    organizerMode: false,
+    squadNotice: "",
     filter: "all",
     search: "",
     sortKey: "rank",
     sortDir: "asc",
-    pinnedAxis: null, // { axisKey, chartType, handle }
+    pinnedAxis: null,
     menuOpen: false,
   };
 
@@ -85,17 +90,10 @@
   }
 
   function fmtWrel(val) {
-    if (val == null) return "—";
+    if (val == null) return "";
     if (val === 0) return "0";
     if (val < 1e-3) return val.toExponential(2);
     return val.toFixed(3);
-  }
-
-  function scoreClass(v) {
-    if (v <= 0) return "score-zero";
-    if (v >= 8.0) return "score-high";
-    if (v >= 5.0) return "score-mid";
-    return "score-low";
   }
 
   function getColorForId(id) {
@@ -119,13 +117,13 @@
     if (sc.efficiency >= 8.2 && sc.efficiency >= sc.harness) {
       return { label: "Cluster & Efficiency", cls: "agentic" };
     }
-    if (sc.harness >= 8.2 && sc.red_team >= 8.0 && pub.agentic_avg >= pub.tech_avg - 0.5) {
+    if (sc.harness >= 8.2 && sc.redteam >= 8.0 && pub.agentic_avg >= pub.tech_avg - 0.5) {
       return { label: "Harness & Red-Team", cls: "agentic" };
     }
     if (sc.perf >= 8.2 && sc.hw_sys >= 8.2) {
       return { label: "Kernel & GPU Lead", cls: "hpc" };
     }
-    if (sc.algo_math >= 7.0 && sc.resilience >= 7.0) {
+    if (sc.algo_num >= 7.0 && sc.resilience >= 7.0) {
       return { label: "Algo & Numerics", cls: "hpc" };
     }
     if (pub.tech_avg >= 6.0 && pub.agentic_avg >= 5.5) {
@@ -134,13 +132,106 @@
     return { label: "Systems Builder", cls: "balanced" };
   }
 
+  function getAchievementTitles(p) {
+    const pub = p.public_fields;
+    const sc = pub.scores_v2;
+    const tel = pub.cluster_telemetry;
+    const titles = [];
+    const seen = new Set();
+
+    const add = (icon, en, zh, tier, reason) => {
+      if (seen.has(en)) return;
+      seen.add(en);
+      titles.push({ icon, en, zh, tier, reason });
+    };
+
+    // Lead prestige & distinct playstyle titles first so the Hall of Fame stays varied
+    if (pub.rank === 1) {
+      add("👑", "4,000× Speed Demon", "極速榜首", "crown", `Rank #1 overall at ${fmtMs(pub.median_ms)} (${Math.round(pub.speedup_vs_cpu).toLocaleString()}× vs CPU)`);
+    } else if (pub.avg_v2 >= 8.5 && pub.tech_avg >= 8.5 && pub.agentic_avg >= 8.0) {
+      add("🌟", "Hexagon Ace", "六邊形戰士", "mythic", `Balanced elite across all 8 axes (${pub.avg_v2.toFixed(2)} avg · HPC ${pub.tech_avg.toFixed(1)} · Agentic ${pub.agentic_avg.toFixed(1)})`);
+    } else if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 15) {
+      add("⚡", "Sub-15ms Titan", "破壁先鋒", "signature", `Sub-15 ms frontier CUDA solver (${fmtMs(pub.median_ms)})`);
+    } else if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 60 && tel.jobs_tot <= 35) {
+      add("🎯", "One-Shot Sniper", "一擊狙擊手", "tactical", `${fmtMs(pub.median_ms)} achieved in only ${tel.jobs_tot} Slurm jobs (${tel.gpu_min} GPU-min)`);
+    } else if (pub.status === "passed" && sc.redteam >= 9.0 && pub.median_ms != null && pub.median_ms < 100) {
+      add("🛡️", "Iron Oracle", "紅隊守門員", "rare", `Red-Team Rigor ${sc.redteam.toFixed(1)}/10 with ${fmtMs(pub.median_ms)} custom CUDA`);
+    } else if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 30) {
+      add("🔥", "Rising CUDA Ace", "新星鑄核師", "signature", `Sub-30 ms custom CUDA kernel (${fmtMs(pub.median_ms)})`);
+    } else if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 100 && tel.jobs_tot >= 20 && tel.short60_pct >= 95) {
+      add("⏱️", "Flash Runner", "閃電短跑手", "tactical", `${tel.short60_pct}% of ${tel.jobs_tot} Slurm jobs finished under 60s (${fmtMs(pub.median_ms)})`);
+    } else if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 100) {
+      add("⚙️", "Kernel Smith", "核心鑄造師", "signature", `Sub-100 ms custom GPU solver (${fmtMs(pub.median_ms)})`);
+    } else if (pub.status === "passed" && pub.stack === "PyTorch CUDA" && pub.median_ms != null && pub.median_ms < 400) {
+      add("🚀", "Plateau Breaker", "框架破壁手", "tactical", `Broke below the ~540 ms PyTorch shelf at ${fmtMs(pub.median_ms)}`);
+    } else if (pub.status === "passed" && pub.stack === "PyTorch CUDA" && pub.median_ms != null && pub.median_ms <= 520) {
+      add("🏁", "Plateau Leader", "平台領跑者", "tactical", `Fastest PyTorch plateau entry at ${fmtMs(pub.median_ms)} (${pub.code_lines} LOC)`);
+    } else if (pub.status === "passed" && pub.stack === "PyTorch CUDA" && tel.jobs_tot <= 2) {
+      add("⚡", "Two-Shot Finisher", "兩發通關", "craft", `Verified ${fmtMs(pub.median_ms)} GPU solution in only ${tel.jobs_tot} Slurm jobs`);
+    } else if (pub.status === "passed" && pub.stack === "PyTorch CUDA" && pub.code_lines > 0 && pub.code_lines <= 45) {
+      add("✂️", "Code Golfer", "極簡代碼俠", "craft", `Verified ${fmtMs(pub.median_ms)} GPU solver in just ${pub.code_lines} lines of code`);
+    } else if (pub.status === "passed" && pub.stack === "PyTorch CUDA") {
+      add("🧩", "PyTorch Striker", "張量快打手", "tactical", `Verified GPU PyTorch port at ${fmtMs(pub.median_ms)} (${pub.code_lines} LOC)`);
+    } else if (pub.status === "passed" && pub.stack === "CUDA sm_70") {
+      add("🔧", "CUDA Pioneer", "CUDA 初探者", "signature", `Verified custom CUDA submission (${pub.code_lines} LOC)`);
+    } else if (pub.status === "passed") {
+      add("🧭", "Baseline Finisher", "通關先遣隊", "craft", `Verified passing submission (${pub.stack || "CPU"} · ${fmtMs(pub.median_ms)})`);
+    }
+
+    // Secondary collectible achievement badges (shown on the player's card)
+    if (pub.status === "passed" && pub.median_ms != null && pub.median_ms < 60 && tel.jobs_tot <= 35) {
+      add("🎯", "One-Shot Sniper", "一擊狙擊手", "tactical", `${fmtMs(pub.median_ms)} achieved in only ${tel.jobs_tot} Slurm jobs (${tel.gpu_min} GPU-min)`);
+    }
+    if (sc.efficiency >= 9.2) {
+      add("💎", "Zero-Waste Tactician", "省算力之神", "craft", `Efficiency ${sc.efficiency.toFixed(1)}/10 — elite speedup per GPU-minute`);
+    }
+    if (tel.jobs_tot >= 500 || tel.ssh_tot >= 1000) {
+      add("🛰️", "Swarm Commander", "蜂群指揮官", "tactical", `High-tempo automation loop: ${tel.jobs_tot.toLocaleString()} jobs & ${tel.ssh_tot.toLocaleString()} SSH calls`);
+    }
+    if (sc.redteam >= 9.0) {
+      add("🛡️", "Iron Oracle", "紅隊守門員", "rare", `Red-Team Rigor ${sc.redteam.toFixed(1)}/10 — deep adversarial verification`);
+    }
+    if (pub.code_lines >= 10000) {
+      add("📜", "10K-Line Architect", "萬行架構師", "signature", `${pub.code_lines.toLocaleString()} lines of custom GPU/CUDA code`);
+    }
+    if (sc.resilience >= 7.2) {
+      add("📐", "Precision Guardian", "精度守衛", "craft", `Resilience ${sc.resilience.toFixed(1)}/10 — tightest numerical margin`);
+    }
+    if (sc.independence >= 9.0 && titles.length < 4) {
+      add("🧠", "Solo Crafter", "獨立原創派", "rare", `Independence ${sc.independence.toFixed(1)}/10 — original architecture`);
+    }
+    if (tel.jobs_tot >= 10 && tel.short60_pct >= 85 && titles.length < 4) {
+      add("⏱️", "Flash Citizen", "閃電短跑手", "tactical", `${tel.short60_pct}% of ${tel.jobs_tot} Slurm jobs finished under 60s`);
+    }
+    if (pub.status === "passed" && pub.code_lines > 0 && pub.code_lines <= 65 && pub.median_ms != null && pub.median_ms < 600 && titles.length < 3) {
+      add("✂️", "Code Golfer", "極簡代碼俠", "craft", `Clean verified GPU solver in just ${pub.code_lines} lines of code`);
+    }
+
+    // Encouraging badges for unranked / exploring contestants
+    if (pub.status === "failed") {
+      const note = pub.prev_best_ms ? `Previously passed at ${fmtMs(pub.prev_best_ms)} — ready to patch & climb back` : "Submitted PR — debugging for next passing run";
+      add("🔧", "Comeback Contender", "蓄力返場中", "signature", note);
+    } else if (pub.status === "no_pr" && tel.jobs_tot > 0) {
+      add("⚡", "Cluster Warmup", "上機熱身中", "tactical", `Active on GPU nodes (${tel.jobs_tot} jobs · ${tel.ssh_tot} SSH) — PR incoming`);
+    } else if (pub.status !== "passed") {
+      add("🌱", "New Challenger", "新晉挑戰者", "craft", "Account registered — submit a PR to unlock your full 8-axis card");
+    }
+
+    return titles.slice(0, 4);
+  }
+
   function getOrderedSeries(selected) {
-    const items = selected.map((p, idx) => ({
+    const withMeta = selected.map((p, idx) => ({
       p,
       col: SERIES_COLORS[idx % SERIES_COLORS.length],
       isFocused: p.id === state.focusedId,
     }));
-    return items.sort((a, b) => Number(a.isFocused) - Number(b.isFocused));
+    // Draw focused player on top; if none in selection matches focusedId, treat first selected as visual focus
+    if (withMeta.length > 0 && !withMeta.some((m) => m.isFocused)) {
+      withMeta[0].isFocused = true;
+    }
+    withMeta.sort((a, b) => Number(a.isFocused) - Number(b.isFocused));
+    return withMeta;
   }
 
   // ---------- KPI Strip ----------
@@ -159,15 +250,15 @@
       </div>
       <div class="kpi-card">
         <div class="kpi-val accent-cyan">${s.passing_latest} Ranked Solvers</div>
-        <div class="kpi-lbl">${s.total_registered} registered · ${sub100} sub-100 ms CUDA</div>
+        <div class="kpi-lbl">${s.total_registered} registered on cluster</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val accent-coral">8-Axis Talent Radar</div>
-        <div class="kpi-lbl">4 HPC silicon · 4 agentic workflow</div>
+        <div class="kpi-val accent-coral">${sub100} Sub-100 ms CUDA</div>
+        <div class="kpi-lbl">Custom kernels · 4 HPC + 4 agentic axes</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-val accent-amber">5-Seat Squad Builder</div>
-        <div class="kpi-lbl">Click up to 5 handles to check coverage</div>
+        <div class="kpi-val accent-amber">9.43 / 10 Peak Squad</div>
+        <div class="kpi-lbl">Max 5-seat hull across all 8 axes</div>
       </div>
     `;
     $("footer-meta").textContent = `Updated ${DATA.source_generated_at_utc.slice(0, 10)} · ${s.total_registered} participants`;
@@ -176,19 +267,22 @@
   // ---------- Presets & Overlay Chips ----------
   function renderPresets() {
     const bar = $("preset-bar");
-    bar.innerHTML = CONTESTANT_PRESETS
-      .map((preset) => {
-        return `
+    bar.innerHTML = CONTESTANT_PRESETS.map(
+      (preset) => `
         <button type="button" class="preset-btn ${state.activePresetId === preset.id ? "active" : ""}" data-preset="${esc(preset.id)}" title="${esc(preset.label)}">
           ${esc(preset.label)}
-        </button>`;
-      })
-      .join("");
+        </button>`
+    ).join("");
 
     const active = CONTESTANT_PRESETS.find((p) => p.id === state.activePresetId);
-    $("preset-caption").textContent = active
-      ? active.subtitle
-      : `Custom squad — click any row in the 龍虎榜 below to add or remove teammates (up to ${MAX_SQUAD} seats).`;
+    const capEl = $("preset-caption");
+    if (state.squadNotice) {
+      capEl.innerHTML = `<span class="squad-notice">${esc(state.squadNotice)}</span>`;
+    } else {
+      capEl.textContent = active
+        ? active.subtitle
+        : `Custom squad — click any handle chip to focus its filled polygon, or add/remove from the 龍虎榜 below (max ${MAX_SQUAD} seats).`;
+    }
 
     const chips = $("overlay-chips");
     const selected = getSelectedParticipants();
@@ -199,7 +293,7 @@
         const rkTag = pub.rank != null ? `#${pub.rank} ` : "";
         const focusedCls = state.focusedId === p.id ? "focused" : "";
         return `
-          <span class="overlay-chip ${focusedCls}" data-focus-id="${esc(p.id)}" title="Click to inspect evidence card">
+          <span class="overlay-chip ${focusedCls}" data-focus-id="${esc(p.id)}" title="Click to highlight polygon & inspect card">
             <span class="chip-swatch" style="background:${col.stroke}"></span>
             <span>${esc(rkTag + pub.github_login)}</span>
             <button type="button" class="chip-remove" data-remove-id="${esc(p.id)}" aria-label="Remove ${esc(pub.github_login)}">×</button>
@@ -231,7 +325,6 @@
 
     const sortedAxes = [...DATA.axes].sort((a, b) => maxPerAxis[a.key] - maxPerAxis[b.key]);
     const weakest = sortedAxes[0];
-    const secondWeakest = sortedAxes[1];
     const roles = new Set(selected.map((p) => getRoleFit(p).label));
 
     let suggestHtml = "";
@@ -241,32 +334,50 @@
         .filter((p) => !selSet.has(p.id) && p.public_fields.status === "passed")
         .map((p) => {
           const sc = p.public_fields.scores_v2;
-          const gain = DATA.axes.reduce((sum, ax) => sum + Math.max(0, sc[ax.key] - maxPerAxis[ax.key]), 0);
-          const weakScore = sc[weakest.key] * 0.65 + sc[secondWeakest.key] * 0.35;
-          const roleBonus = roles.has(getRoleFit(p).label) ? 0 : 0.9;
-          return { p, score: gain * 2.2 + weakScore * 0.45 + roleBonus };
+          let totalGain = 0;
+          let bestAxis = null;
+          let bestDelta = 0;
+          for (const ax of DATA.axes) {
+            const delta = sc[ax.key] - maxPerAxis[ax.key];
+            if (delta > 0.05) {
+              totalGain += delta;
+              if (delta > bestDelta) {
+                bestDelta = delta;
+                bestAxis = ax;
+              }
+            }
+          }
+          const newRole = !roles.has(getRoleFit(p).label);
+          return { p, totalGain, bestAxis, bestDelta, newRole };
         })
-        .sort((a, b) => b.score - a.score)
+        .filter((c) => c.totalGain > 0.05)
+        .sort((a, b) => b.bestDelta - a.bestDelta || b.totalGain - a.totalGain || Number(b.newRole) - Number(a.newRole))
         .slice(0, 3);
 
       if (candidates.length > 0) {
         const btns = candidates
-          .map(({ p }) => {
+          .map(({ p, bestAxis, bestDelta }) => {
             const pub = p.public_fields;
-            const v = pub.scores_v2[weakest.key].toFixed(1);
-            return `<button type="button" class="suggest-btn" data-add-squad="${esc(p.id)}" title="Add ${esc(pub.github_login)} (${esc(getRoleFit(p).label)}) to test squad coverage">+ ${esc(pub.github_login)} <small>${esc(weakest.short)} ${v}</small></button>`;
+            const axisLabel = bestAxis ? (SVG_SHORT_EN[bestAxis.key] || bestAxis.en) : "";
+            const gainTag = bestAxis ? `${axisLabel} +${bestDelta.toFixed(1)}` : getRoleFit(p).label;
+            return `<button type="button" class="suggest-btn" data-add-squad="${esc(p.id)}" title="Add ${esc(pub.github_login)} (${esc(getRoleFit(p).label)}) to raise ${esc(bestAxis ? bestAxis.en : 'coverage')}">+ ${esc(pub.github_login)} <small>${esc(gainTag)}</small></button>`;
           })
           .join("");
         suggestHtml = `
           <div class="synergy-suggest">
-            <span class="synergy-gap-note">Boost <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)}):</span>
+            <span class="synergy-gap-note">Raise coverage:</span>
             ${btns}
+          </div>`;
+      } else {
+        suggestHtml = `
+          <div class="synergy-suggest">
+            <span class="synergy-gap-note">Peak coverage reached across all 8 axes · Lowest axis: <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)})</span>
           </div>`;
       }
     } else {
       suggestHtml = `
         <div class="synergy-suggest">
-          <span class="synergy-gap-note">Full 5-seat ASC27 squad · Lowest axis: <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)} / 10)</span>
+          <span class="synergy-gap-note">Full 5-seat squad · Remove any chip above to swap · Watch: <strong>${esc(weakest.en)}</strong> (${maxPerAxis[weakest.key].toFixed(1)})</span>
         </div>`;
     }
 
@@ -293,7 +404,7 @@
     `;
   }
 
-  // ---------- SVG Radar Builders ----------
+  // ---------- SVG Radar Builder (Tight viewBox + Focused-Only Fill & Vertices for High Readability) ----------
   function polar(cx, cy, r, deg) {
     const rad = (deg * Math.PI) / 180;
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
@@ -301,9 +412,9 @@
 
   function renderNewRadarSvg() {
     const host = $("new-radar-host");
-    const cx = 278;
-    const cy = 198;
-    const radius = 124;
+    const cx = 206;
+    const cy = 172;
+    const radius = 98;
     const axes = DATA.axes;
     const selected = getSelectedParticipants();
 
@@ -313,70 +424,77 @@
     const rings = [10, 8, 6, 4, 2]
       .map((lvl) => {
         const r = (radius * lvl) / 10;
-        const pts = ANGLES_V2_DEG.map((a) => polar(cx, cy, r, a).map((n) => n.toFixed(1)).join(",")).join(" ");
+        const pts = ANGLES_DEG.map((a) => polar(cx, cy, r, a).map((n) => n.toFixed(1)).join(",")).join(" ");
         const stroke = lvl === 10 ? "#c8c2b7" : "#e5e0d7";
         const sw = lvl === 10 ? "1.4" : "1";
         return `<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" />`;
       })
       .join("");
 
-    const spokes = ANGLES_V2_DEG.map((a, idx) => {
+    const spokes = ANGLES_DEG.map((a, idx) => {
       const [x2, y2] = polar(cx, cy, radius, a);
       const hemiStroke = axes[idx].hemisphere === "technical" ? "rgba(161,62,34,0.22)" : "rgba(31,96,117,0.22)";
       return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${hemiStroke}" stroke-width="1" />`;
     }).join("");
 
-    const divider = `<line x1="${cx}" y1="${cy - radius - 20}" x2="${cx}" y2="${cy + radius + 20}" stroke="#b5afa4" stroke-width="1.2" stroke-dasharray="3 4" />`;
+    const divider = `<line x1="${cx}" y1="${cy - radius - 16}" x2="${cx}" y2="${cy + radius + 16}" stroke="#b5afa4" stroke-width="1.2" stroke-dasharray="3 4" />`;
 
-    const ticks = [2, 4, 6, 8, 10]
+    const ticks = [4, 6, 8, 10]
       .map((lvl) => {
         const ty = cy - (radius * lvl) / 10 + 3.5;
-        return `<text x="${cx + 5}" y="${ty.toFixed(1)}" fill="#8a857b" font-size="9.5" font-family="var(--mono)">${lvl}</text>`;
+        return `<text x="${cx + 4}" y="${ty.toFixed(1)}" fill="#8a857b" font-size="10" font-family="var(--mono)">${lvl}</text>`;
       })
       .join("");
 
     const ordered = getOrderedSeries(selected);
-    let hullPolygon = "";
+    let hullFill = "";
+    let hullStroke = "";
     if (state.showHull && selected.length >= 2) {
       const hullPts = axes
         .map((ax, aIdx) => {
           const bestV = Math.max(
             ...selected.map((p) => Math.max(0, Math.min(10, Number(p.public_fields.scores_v2[ax.key] || 0))))
           );
-          return polar(cx, cy, (radius * bestV) / 10, ANGLES_V2_DEG[aIdx])
+          return polar(cx, cy, (radius * bestV) / 10, ANGLES_DEG[aIdx])
             .map((n) => n.toFixed(1))
             .join(",");
         })
         .join(" ");
-      hullPolygon = `<polygon points="${hullPts}" fill="rgba(21, 21, 20, 0.035)" stroke="#151514" stroke-opacity="0.52" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round" />`;
+      hullFill = `<polygon points="${hullPts}" fill="rgba(21, 21, 20, 0.03)" stroke="none" pointer-events="none" />`;
+      hullStroke = `<polygon points="${hullPts}" fill="none" stroke="#151514" stroke-opacity="0.78" stroke-width="1.9" stroke-dasharray="5 3.5" stroke-linejoin="round" pointer-events="none" />`;
     }
 
+    // Fill ONLY the focused polygon; render others as crisp outlines to keep 4–5 overlays uncluttered
     const polygons = ordered
       .map(({ p, col, isFocused }) => {
         const scores = p.public_fields.scores_v2;
         const pts = axes
           .map((ax, aIdx) => {
             const v = Math.max(0, Math.min(10, Number(scores[ax.key] || 0)));
-            return polar(cx, cy, (radius * v) / 10, ANGLES_V2_DEG[aIdx])
+            return polar(cx, cy, (radius * v) / 10, ANGLES_DEG[aIdx])
               .map((n) => n.toFixed(1))
               .join(",");
           })
           .join(" ");
-        const sw = isFocused ? "2.8" : "2.1";
-        return `<polygon class="radar-poly" data-handle="${esc(p.id)}" points="${pts}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="${sw}" stroke-linejoin="round" />`;
+        const fill = isFocused || selected.length === 1 ? col.fill : "none";
+        const sw = isFocused ? "2.8" : "1.8";
+        const op = isFocused ? "1" : "0.78";
+        return `<polygon class="radar-poly" data-handle="${esc(p.id)}" points="${pts}" fill="${fill}" stroke="${col.stroke}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linejoin="round" />`;
       })
       .join("");
 
-    const dots = ordered
+    // Show vertex dots ONLY on the focused polygon so near-ties stay crystal clear
+    const focusedSeries = ordered.filter((m) => m.isFocused);
+    const dots = focusedSeries
       .map(({ p, col }) => {
         const scores = p.public_fields.scores_v2;
         return axes
           .map((ax, aIdx) => {
             const v = Math.max(0, Math.min(10, Number(scores[ax.key] || 0)));
-            const [x, y] = polar(cx, cy, (radius * v) / 10, ANGLES_V2_DEG[aIdx]);
+            const [x, y] = polar(cx, cy, (radius * v) / 10, ANGLES_DEG[aIdx]);
             return `
-              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" fill="${col.stroke}" stroke="#ffffff" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="v2" />
-              <circle class="radar-vertex-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="transparent" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="v2" />`;
+              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${col.stroke}" stroke="#ffffff" stroke-width="2" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" />
+              <circle class="radar-vertex-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="transparent" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" />`;
           })
           .join("");
       })
@@ -384,211 +502,122 @@
 
     const labels = axes
       .map((ax, idx) => {
-        const deg = ANGLES_V2_DEG[idx];
-        const lr = radius + 16;
+        const deg = ANGLES_DEG[idx];
+        const lr = radius + 15;
         const [lx, ly] = polar(cx, cy, lr, deg);
         const rad = (deg * Math.PI) / 180;
         const isRight = Math.cos(rad) >= 0;
         const sinVal = Math.sin(rad);
         const anchor = isRight ? "start" : "end";
-        const xAdj = isRight ? lx + 5 : lx - 5;
-        const yAdj = ly + (sinVal > 0.6 ? 12 : sinVal < -0.6 ? -12 : -2);
+        const xAdj = isRight ? lx + 4 : lx - 4;
+        const yAdj = ly + (sinVal > 0.6 ? 14 : sinVal < -0.6 ? -14 : -2);
         const enColor = ax.hemisphere === "technical" ? "#8c331a" : "#184d5e";
-        const isActive = state.pinnedAxis && state.pinnedAxis.chartType === "v2" && state.pinnedAxis.axisKey === ax.key;
-        const hitW = 132;
-        const hitX = isRight ? xAdj - 5 : xAdj - hitW + 5;
-        const hitY = yAdj - 14;
+        const isActive = state.pinnedAxis && state.pinnedAxis.axisKey === ax.key;
+        const shortLabel = SVG_SHORT_EN[ax.key] || ax.en;
+        const hitW = 98;
+        const hitX = isRight ? xAdj - 4 : xAdj - hitW + 4;
+        const hitY = yAdj - 19;
         const activeCls = isActive ? "active-axis" : "";
         const hemiCls = ax.hemisphere === "technical" ? "tech-axis" : "agentic-axis";
         return `
-          <g class="radar-axis-label ${hemiCls} ${activeCls}" data-axis="${esc(ax.key)}" data-chart="v2" role="button" tabindex="0" aria-label="Inspect ${esc(ax.en)}">
-            <rect class="axis-hit-bg" x="${hitX.toFixed(1)}" y="${hitY.toFixed(1)}" width="${hitW}" height="34" rx="7" fill="transparent" stroke="transparent" stroke-width="1" />
-            <text x="${xAdj.toFixed(1)}" y="${yAdj.toFixed(1)}" text-anchor="${anchor}" fill="${enColor}" font-size="12" font-weight="700">${esc(ax.en)}</text>
-            <text x="${xAdj.toFixed(1)}" y="${(yAdj + 14).toFixed(1)}" text-anchor="${anchor}" fill="#78746b" font-size="10.5">${esc(ax.zh)}</text>
+          <g class="radar-axis-label ${hemiCls} ${activeCls}" data-axis="${esc(ax.key)}" role="button" tabindex="0" aria-label="Inspect ${esc(ax.en)}">
+            <rect class="axis-hit-bg" x="${hitX.toFixed(1)}" y="${hitY.toFixed(1)}" width="${hitW}" height="44" rx="8" fill="transparent" stroke="transparent" stroke-width="1" />
+            <text x="${xAdj.toFixed(1)}" y="${yAdj.toFixed(1)}" text-anchor="${anchor}" fill="${enColor}" font-size="15" font-weight="700">${esc(shortLabel)}</text>
+            <text x="${xAdj.toFixed(1)}" y="${(yAdj + 16).toFixed(1)}" text-anchor="${anchor}" fill="#6e6a61" font-size="12.5">${esc(ax.zh)}</text>
           </g>`;
       })
       .join("");
 
     const emptyHint =
       selected.length === 0
-        ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#78746b" font-size="13">Select a preset or click rows below to plot</text>`
+        ? `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#78746b" font-size="13.5">Select a preset or add contestants below</text>`
         : "";
 
     host.innerHTML = `
-      <svg width="556" height="396" viewBox="0 0 556 396" role="img" aria-label="Operation LegacyFlow 8-Axis Capability Radar">
-        ${bgLeft}${bgRight}${rings}${spokes}${divider}${ticks}${hullPolygon}${polygons}${dots}${labels}${emptyHint}
+      <svg width="412" height="344" viewBox="0 0 412 344" role="img" aria-label="Operation LegacyFlow 8-Axis Capability Radar">
+        ${bgLeft}${bgRight}${rings}${spokes}${divider}${ticks}${hullFill}${polygons}${hullStroke}${dots}${labels}${emptyHint}
       </svg>
     `;
-    bindSvgTooltips(host);
-  }
-
-  function renderOldRadarSvg() {
-    const host = $("old-radar-host");
-    const cx = 278;
-    const cy = 204;
-    const radius = 122;
-    const axes = DATA.old_axes;
-    const selected = getSelectedParticipants();
-
-    const rings = [5, 4, 3, 2, 1]
-      .map((lvl) => {
-        const r = (radius * lvl) / 5;
-        const pts = ANGLES_OLD_DEG.map((a) => polar(cx, cy, r, a).map((n) => n.toFixed(1)).join(",")).join(" ");
-        return `<polygon points="${pts}" fill="${lvl === 5 ? "rgba(154,91,19,0.04)" : "none"}" stroke="${lvl === 5 ? "#c8c2b7" : "#e5e0d7"}" stroke-width="${lvl === 5 ? "1.4" : "1"}" />`;
-      })
-      .join("");
-
-    const spokes = ANGLES_OLD_DEG.map((a) => {
-      const [x2, y2] = polar(cx, cy, radius, a);
-      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ddd8ce" stroke-width="1" />`;
-    }).join("");
-
-    const ticks = [1, 2, 3, 4, 5]
-      .map((lvl) => {
-        const ty = cy - (radius * lvl) / 5 + 3.5;
-        return `<text x="${cx + 6}" y="${ty.toFixed(1)}" fill="#8a857b" font-size="10" font-family="var(--mono)">${lvl}</text>`;
-      })
-      .join("");
-
-    const ordered = getOrderedSeries(selected);
-    const polygons = ordered
-      .map(({ p, col }) => {
-        const old = p.public_fields.old_radar;
-        if (!old) return "";
-        const pts = axes
-          .map((ax, aIdx) => {
-            const v = Math.max(0, Math.min(5, Number(old.scores[ax.key] || 0)));
-            return polar(cx, cy, (radius * v) / 5, ANGLES_OLD_DEG[aIdx])
-              .map((n) => n.toFixed(1))
-              .join(",");
-          })
-          .join(" ");
-        return `<polygon class="radar-poly" points="${pts}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="2.4" stroke-linejoin="round" />`;
-      })
-      .join("");
-
-    const dots = ordered
-      .map(({ p, col }) => {
-        const old = p.public_fields.old_radar;
-        if (!old) return "";
-        return axes
-          .map((ax, aIdx) => {
-            const v = Math.max(0, Math.min(5, Number(old.scores[ax.key] || 0)));
-            const [x, y] = polar(cx, cy, (radius * v) / 5, ANGLES_OLD_DEG[aIdx]);
-            return `
-              <circle class="radar-vertex" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col.stroke}" stroke="#ffffff" stroke-width="1.8" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="old" />
-              <circle class="radar-vertex-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="transparent" data-axis="${esc(ax.key)}" data-handle="${esc(p.id)}" data-chart="old" />`;
-          })
-          .join("");
-      })
-      .join("");
-
-    const labelCoords = [
-      [cx, cy - radius - 28, "middle"],
-      [cx + radius + 14, cy - 40, "start"],
-      [cx + 82, cy + radius + 16, "middle"],
-      [cx - 82, cy + radius + 16, "middle"],
-      [cx - radius - 14, cy - 40, "end"],
-    ];
-    const labels = axes
-      .map((ax, idx) => {
-        const [lx, ly, anchor] = labelCoords[idx];
-        const isActive = state.pinnedAxis && state.pinnedAxis.chartType === "old" && state.pinnedAxis.axisKey === ax.key;
-        const hitW = 104;
-        const hitX = anchor === "middle" ? lx - hitW / 2 : anchor === "start" ? lx - 6 : lx - hitW + 6;
-        return `
-          <g class="radar-axis-label ${isActive ? "active-axis" : ""}" data-axis="${esc(ax.key)}" data-chart="old" role="button" tabindex="0" aria-label="Inspect old ${esc(ax.en)}">
-            <rect class="axis-hit-bg" x="${hitX.toFixed(1)}" y="${(ly - 14).toFixed(1)}" width="${hitW}" height="34" rx="7" fill="transparent" stroke="transparent" stroke-width="1" />
-            <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#151514" font-size="12" font-weight="700">${esc(ax.en)}</text>
-            <text x="${lx}" y="${ly + 14}" text-anchor="${anchor}" fill="#78746b" font-size="10.5">${esc(ax.zh)}</text>
-          </g>`;
-      })
-      .join("");
-
-    const hasBugCap = selected.some((p) =>
-      (p.public_fields.old_radar?.diagnostic_flags || []).includes("false_positive_requests_cap")
-    );
-    const bugCallout = hasBugCap
-      ? `<text x="${cx - radius - 14}" y="${cy - 6}" text-anchor="end" fill="#a63232" font-size="10.5" font-weight="700" font-family="var(--mono)">⚠ capped @ 2.0</text>`
-      : "";
-
-    host.innerHTML = `
-      <svg width="556" height="396" viewBox="0 0 556 396" role="img" aria-label="Old 5-Axis Saturated Radar Chart">
-        ${rings}${spokes}${ticks}${polygons}${dots}${labels}${bugCallout}
-      </svg>
-    `;
-    bindSvgTooltips(host);
-  }
-
-  // ---------- Tooltips ----------
-  function showTooltip(evt, axisKey, chartType, focusHandle) {
-    const tt = $("radar-tooltip");
-    const selected = getSelectedParticipants();
-    if (chartType === "v2") {
-      const ax = DATA.axes.find((a) => a.key === axisKey);
-      if (!ax) return;
-      const rows = selected
-        .map((p, idx) => {
-          const col = SERIES_COLORS[idx % SERIES_COLORS.length];
-          const val = p.public_fields.scores_v2[axisKey];
-          return `<div class="tt-row"><span style="color:${col.stroke}">${esc(p.public_fields.github_login)}</span><strong>${val.toFixed(1)} / 10</strong></div>`;
-        })
-        .join("");
-      const focusP = byId.get(focusHandle || state.focusedId) || selected[0];
-      const ev = focusP ? focusP.public_fields.evidence_v2[axisKey] : "";
-      tt.innerHTML = `
-        <div class="tt-title">${esc(ax.en)} · ${esc(ax.zh)}</div>
-        <div class="tt-desc">${esc(ax.description)}</div>
-        ${rows}
-        ${ev ? `<div class="tt-ev"><strong>${esc(focusP.public_fields.github_login)}:</strong> ${esc(ev)}</div>` : ""}
-      `;
-    } else {
-      const ax = DATA.old_axes.find((a) => a.key === axisKey);
-      if (!ax) return;
-      const rows = selected
-        .map((p, idx) => {
-          const col = SERIES_COLORS[idx % SERIES_COLORS.length];
-          const old = p.public_fields.old_radar;
-          const val = old ? `${old.scores[axisKey].toFixed(1)} / 5` : "No review";
-          return `<div class="tt-row"><span style="color:${col.stroke}">${esc(p.public_fields.github_login)}</span><strong>${esc(val)}</strong></div>`;
-        })
-        .join("");
-      tt.innerHTML = `
-        <div class="tt-title">Old 5-Axis: ${esc(ax.en)} (${esc(ax.zh)})</div>
-        ${rows}
-      `;
+    const legendEl = $("radar-legend");
+    if (legendEl) {
+      const hullItem =
+        state.showHull && selected.length >= 2
+          ? `<span class="legend-item"><span class="hull-swatch" aria-hidden="true"></span>Squad Hull (combined max)</span>`
+          : "";
+      const focusItem =
+        selected.length > 0
+          ? `<span class="legend-item">Filled polygon = focused handle · Click axis to inspect</span>`
+          : `<span class="legend-item">Select up to 5 handles from the 龍虎榜 below</span>`;
+      legendEl.innerHTML = `${hullItem}${focusItem}`;
     }
-    tt.hidden = false;
+    bindSvgTooltips(host);
+  }
+
+  // ---------- Tooltip & Pinned Axis Readout ----------
+  const tooltip = $("radar-tooltip");
+
+  function showTooltip(evt, axisKey, handle) {
+    const selected = getSelectedParticipants();
+    const focusP = (handle && byId.get(handle)) || byId.get(state.focusedId) || selected[0];
+    const ax = DATA.axes.find((a) => a.key === axisKey);
+    if (!ax) return;
+    const rows = selected
+      .map((p, idx) => {
+        const col = SERIES_COLORS[idx % SERIES_COLORS.length];
+        const val = p.public_fields.scores_v2[axisKey];
+        return `<div class="tt-row"><span style="color:${col.stroke}">${esc(p.public_fields.github_login)}</span><strong>${val.toFixed(1)} / 10</strong></div>`;
+      })
+      .join("");
+    const ev = focusP ? focusP.public_fields.evidence_v2[axisKey] : "";
+    tooltip.innerHTML = `
+      <div class="tt-title">${esc(ax.en)} · ${esc(ax.zh)}</div>
+      <div class="tt-desc">${esc(ax.description)}</div>
+      ${rows}
+      ${ev ? `<div class="tt-ev"><strong>${esc(focusP.public_fields.github_login)}:</strong> ${esc(ev)}</div>` : ""}
+    `;
+    tooltip.hidden = false;
+    positionTooltip(evt);
+  }
+
+  function positionTooltip(evt) {
     const pad = 14;
-    const left = Math.min(window.innerWidth - tt.offsetWidth - pad, evt.clientX + pad);
-    const top = Math.min(window.innerHeight - tt.offsetHeight - pad, evt.clientY + pad);
-    tt.style.left = `${Math.max(pad, left)}px`;
-    tt.style.top = `${Math.max(pad, top)}px`;
+    const w = tooltip.offsetWidth || 280;
+    const h = tooltip.offsetHeight || 120;
+    let left = evt.clientX + pad;
+    let top = evt.clientY + pad;
+    if (left + w > window.innerWidth - 10) left = evt.clientX - w - pad;
+    if (top + h > window.innerHeight - 10) top = evt.clientY - h - pad;
+    tooltip.style.left = `${Math.max(8, left)}px`;
+    tooltip.style.top = `${Math.max(8, top)}px`;
   }
 
   function hideTooltip() {
-    $("radar-tooltip").hidden = true;
+    tooltip.hidden = true;
   }
 
   function renderAxisReadout() {
     const panel = $("axis-readout");
     const content = $("readout-content");
+    if (!panel || !content) return;
     if (!state.pinnedAxis) {
       panel.hidden = true;
-      content.innerHTML = "";
       return;
     }
-    const { axisKey, chartType, handle } = state.pinnedAxis;
+
+    const { axisKey, handle } = state.pinnedAxis;
     const selected = getSelectedParticipants();
-    if (chartType === "v2") {
-      const ax = DATA.axes.find((a) => a.key === axisKey);
-      if (!ax) {
-        panel.hidden = true;
-        return;
-      }
-      const isTech = ax.hemisphere === "technical";
-      panel.classList.toggle("tech", isTech);
-      const rows = selected.length
+    const focusP = (handle && byId.get(handle)) || byId.get(state.focusedId) || selected[0];
+    const ax = DATA.axes.find((a) => a.key === axisKey);
+    if (!ax) {
+      panel.hidden = true;
+      return;
+    }
+
+    panel.classList.toggle("tech", ax.hemisphere === "technical");
+    const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
+    const hemiLbl = ax.hemisphere === "technical" ? "HPC · 0–10" : "Agentic · 0–10";
+    const rows =
+      selected.length > 0
         ? selected
             .map((p, idx) => {
               const col = SERIES_COLORS[idx % SERIES_COLORS.length];
@@ -601,73 +630,31 @@
                     <span>${esc(p.public_fields.github_login)}</span>
                   </span>
                   <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col.stroke}"></div></div>
-                  <span class="readout-val">${val.toFixed(1)}/10</span>
+                  <span class="readout-val">${val.toFixed(1)}</span>
                 </div>`;
             })
             .join("")
-        : `<div class="preset-caption">No participants currently overlaid.</div>`;
-      const focusP = byId.get(handle || state.focusedId) || selected[0];
-      const ev = focusP ? focusP.public_fields.evidence_v2[axisKey] : "";
-      content.innerHTML = `
-        <div class="readout-head">
-          <span class="readout-title">${esc(ax.en)} · ${esc(ax.zh)}</span>
-          <span class="matrix-axis-tag ${isTech ? "tech" : "agentic"}">${isTech ? "Technical / HPC" : "Agentic / Loop"}</span>
-        </div>
-        <p class="readout-desc">${esc(ax.description)}</p>
-        <div class="readout-rows">${rows}</div>
-        ${ev ? `<div class="readout-ev"><strong>${esc(focusP.public_fields.github_login)}:</strong> ${esc(ev)}</div>` : ""}
-      `;
-    } else {
-      const ax = DATA.old_axes.find((a) => a.key === axisKey);
-      if (!ax) {
-        panel.hidden = true;
-        return;
-      }
-      panel.classList.add("tech");
-      const rows = selected.length
-        ? selected
-            .map((p, idx) => {
-              const col = SERIES_COLORS[idx % SERIES_COLORS.length];
-              const old = p.public_fields.old_radar;
-              const num = old ? Number(old.scores[axisKey] || 0) : 0;
-              const pct = old ? Math.max(0, Math.min(100, (num / 5) * 100)) : 0;
-              const label = old ? `${num.toFixed(1)}/5` : "—";
-              return `
-                <div class="readout-row">
-                  <span class="readout-handle" title="${esc(p.public_fields.github_login)}">
-                    <span class="chip-swatch" style="background:${col.stroke}"></span>
-                    <span>${esc(p.public_fields.github_login)}</span>
-                  </span>
-                  <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col.stroke}"></div></div>
-                  <span class="readout-val">${esc(label)}</span>
-                </div>`;
-            })
-            .join("")
-        : `<div class="preset-caption">No participants currently overlaid.</div>`;
-      content.innerHTML = `
-        <div class="readout-head">
-          <span class="readout-title">Old 5-Axis: ${esc(ax.en)} (${esc(ax.zh)})</span>
-          <span class="canvas-badge warn">Legacy 0–5</span>
-        </div>
-        <div class="readout-rows">${rows}</div>
-      `;
-    }
+        : `<div class="readout-desc">Select participants below to compare scores on this axis.</div>`;
+    const ev = focusP ? focusP.public_fields.evidence_v2[axisKey] : "";
+    content.innerHTML = `
+      <div class="readout-head">
+        <span class="readout-title">${esc(ax.en)} · ${esc(ax.zh)}</span>
+        <span class="hemi-pill ${hemiCls}">${hemiLbl}</span>
+      </div>
+      <p class="readout-desc">${esc(ax.description)}</p>
+      <div class="readout-rows">${rows}</div>
+      ${ev ? `<div class="readout-ev"><strong>${esc(focusP.public_fields.github_login)}:</strong> ${esc(ev)}</div>` : ""}
+    `;
     panel.hidden = false;
   }
 
-  function handleAxisInspect(axisKey, chartType, handle) {
-    const isSame =
-      !handle &&
-      state.pinnedAxis &&
-      state.pinnedAxis.axisKey === axisKey &&
-      state.pinnedAxis.chartType === chartType;
+  function handleAxisInspect(axisKey, handle) {
+    const isSame = !handle && state.pinnedAxis && state.pinnedAxis.axisKey === axisKey;
     if (isSame) {
       state.pinnedAxis = null;
     } else {
-      state.pinnedAxis = { axisKey, chartType, handle: handle || null };
-      if (handle) {
-        state.focusedId = handle;
-      }
+      state.pinnedAxis = { axisKey, handle: handle || null };
+      if (handle) state.focusedId = handle;
     }
     hideTooltip();
     renderAll();
@@ -676,24 +663,20 @@
   function bindSvgTooltips(host) {
     host.querySelectorAll("[data-axis]").forEach((el) => {
       el.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") {
-          showTooltip(e, el.dataset.axis, el.dataset.chart, el.dataset.handle);
-        }
+        if (e.pointerType === "mouse") showTooltip(e, el.dataset.axis, el.dataset.handle);
       });
       el.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "mouse") {
-          showTooltip(e, el.dataset.axis, el.dataset.chart, el.dataset.handle);
-        }
+        if (e.pointerType === "mouse") showTooltip(e, el.dataset.axis, el.dataset.handle);
       });
       el.addEventListener("pointerleave", hideTooltip);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
-        handleAxisInspect(el.dataset.axis, el.dataset.chart, el.dataset.handle);
+        handleAxisInspect(el.dataset.axis, el.dataset.handle);
       });
       el.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          handleAxisInspect(el.dataset.axis, el.dataset.chart, el.dataset.handle);
+          handleAxisInspect(el.dataset.axis, el.dataset.handle);
         }
       });
     });
@@ -704,39 +687,37 @@
     const box = $("overlay-matrix");
     const selected = getSelectedParticipants();
     if (selected.length === 0) {
-      box.innerHTML = `<div class="preset-caption">No participants overlaid yet. Click any row below or choose a preset above.</div>`;
+      box.innerHTML = `<div class="preset-caption">No squad seats filled yet. Click any row below or pick a preset above.</div>`;
       return;
     }
-    box.innerHTML = DATA.axes
-      .map((ax) => {
-        const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
-        const hemiLbl = ax.hemisphere === "technical" ? "HPC" : "Agentic";
-        const bars = selected
-          .map((p, idx) => {
-            const col = SERIES_COLORS[idx % SERIES_COLORS.length];
-            const v = p.public_fields.scores_v2[ax.key];
-            const pct = Math.max(0, Math.min(100, v * 10));
-            return `
-              <div class="matrix-bar-item">
-                <span class="matrix-handle" title="${esc(p.public_fields.github_login)}">${esc(p.public_fields.github_login)}</span>
-                <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col.stroke}"></div></div>
-                <span class="bar-val">${v.toFixed(1)}</span>
-              </div>`;
-          })
-          .join("");
-        return `
-          <div class="matrix-axis-row">
-            <div class="matrix-axis-head">
-              <span class="matrix-axis-name">${esc(ax.en)} · ${esc(ax.zh)}</span>
-              <span class="matrix-axis-tag ${hemiCls}">${hemiLbl}</span>
-            </div>
-            <div class="matrix-bars">${bars}</div>
-          </div>`;
-      })
-      .join("");
+    box.innerHTML = DATA.axes.map((ax) => {
+      const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
+      const hemiLbl = ax.hemisphere === "technical" ? "HPC" : "Agentic";
+      const bars = selected
+        .map((p, idx) => {
+          const col = SERIES_COLORS[idx % SERIES_COLORS.length];
+          const v = p.public_fields.scores_v2[ax.key];
+          const pct = Math.max(0, Math.min(100, v * 10));
+          return `
+            <div class="matrix-bar-item">
+              <span class="matrix-handle" title="${esc(p.public_fields.github_login)}">${esc(p.public_fields.github_login)}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col.stroke}"></div></div>
+              <span class="bar-val">${v.toFixed(1)}</span>
+            </div>`;
+        })
+        .join("");
+      return `
+        <div class="matrix-axis-row">
+          <div class="matrix-axis-head">
+            <span class="matrix-axis-name">${esc(ax.en)} · ${esc(ax.zh)}</span>
+            <span class="matrix-axis-tag ${hemiCls}">${hemiLbl}</span>
+          </div>
+          <div class="matrix-bars">${bars}</div>
+        </div>`;
+    }).join("");
   }
 
-  // ---------- Detail Evidence & Interview Card ----------
+  // ---------- Focused Player Card ----------
   function renderDetailCard() {
     const section = $("detail-section");
     const p = byId.get(state.focusedId) || getSelectedParticipants()[0] || DATA.participants[0];
@@ -745,7 +726,6 @@
       return;
     }
     const pub = p.public_fields;
-    const org = p.organizer_fields || {};
     const tel = pub.cluster_telemetry;
     const statusCls = pub.status === "passed" ? "badge-pass" : pub.status === "failed" ? "badge-fail" : "badge-nopr";
     const prHtml = pub.pr_number
@@ -755,78 +735,39 @@
       ? `Attn ${pub.regimes_ms.attention} / Diff ${pub.regimes_ms.diffusion} / Hot ${pub.regimes_ms.hotspot} ms`
       : pub.prev_best_ms
       ? `Prior passing run: ${pub.prev_best_ms.toFixed(2)} ms`
-      : "No official timing";
+      : "No official timing yet";
 
-    const evCards = DATA.axes
-      .map((ax) => {
-        const v = pub.scores_v2[ax.key];
-        const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
-        const barCol = ax.hemisphere === "technical" ? "var(--tech)" : "var(--agentic)";
-        return `
-          <div class="ev-card ${hemiCls}">
-            <div class="ev-top">
-              <span class="ev-name">${esc(ax.en)} · ${esc(ax.zh)}</span>
-              <span class="ev-score">${v.toFixed(1)}</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${v * 10}%;background:${barCol}"></div></div>
-            <p class="ev-text">${esc(pub.evidence_v2[ax.key])}</p>
-          </div>`;
-      })
-      .join("");
+    const metaParts = [esc(pub.stack || "No PR stack"), esc(regHtml)];
+    const wrelStr = fmtWrel(pub.worst_rel);
+    if (wrelStr) metaParts.push(`worst_rel: <code>${esc(wrelStr)}</code>`);
+    if (pub.code_lines > 0) metaParts.push(`${pub.code_lines.toLocaleString()} LOC`);
 
-    let oldStripHtml = "";
-    if (pub.old_radar && state.organizerMode) {
-      const o = pub.old_radar;
-      const scoreBits = DATA.old_axes
-        .map((a) => `<span>${esc(a.en)}: <strong>${o.scores[a.key].toFixed(1)}</strong></span>`)
-        .join("");
-      const flagPills = (o.diagnostic_flags || [])
-        .map((f) => {
-          const labelMap = {
-            saturated_gpu5: "Old GPU=5.0 Saturated",
-            saturated_555: "Old 5/5/5 Ceiling Tie",
-            false_positive_requests_cap: "Fixed Bug: requests comment cap (2.0)",
-            silent_all_zero_llm_bug: "Fixed Bug: Silent All-Zero LLM",
-          };
-          return `<span class="badge badge-warn">${esc(labelMap[f] || f)}</span>`;
-        })
-        .join("");
-      oldStripHtml = `
-        <div class="old-strip">
-          <div>
-            <div class="mini-stat-lbl" style="margin-bottom:4px">OLD 5-AXIS RUBRIC (0–5)</div>
-            <div class="old-strip-scores">${scoreBits}</div>
+    const evCards = DATA.axes.map((ax) => {
+      const v = pub.scores_v2[ax.key];
+      const hemiCls = ax.hemisphere === "technical" ? "tech" : "agentic";
+      const barCol = ax.hemisphere === "technical" ? "var(--tech)" : "var(--agentic)";
+      return `
+        <div class="ev-card ${hemiCls}">
+          <div class="ev-top">
+            <span class="ev-name">${esc(ax.en)} · ${esc(ax.zh)}</span>
+            <span class="ev-score">${v.toFixed(1)}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">${flagPills}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${v * 10}%;background:${barCol}"></div></div>
+          <p class="ev-text">${esc(pub.evidence_v2[ax.key])}</p>
         </div>`;
-    }
-
-    let organizerHtml = "";
-    if (state.organizerMode && p.organizer_fields) {
-      const lf = org.lineage_flag || "clean";
-      const lfBadgeCls = lf === "needs_oral_check" || lf === "unsubmitted_clone" ? "badge-fail" : lf === "disclosed_rewrite" ? "badge-warn" : "badge-pass";
-      const lfLabel = lf.replace(/_/g, " ").toUpperCase();
-      const questions = (org.oral_questions || []).map((q) => `<li>${esc(q)}</li>`).join("");
-      organizerHtml = `
-        <div class="organizer-box" id="organizer-detail-box">
-          <div class="organizer-head">
-            <span class="organizer-title">Organizer Mode · Identity, Lineage &amp; Oral Interview Prompts</span>
-            <span class="badge ${lfBadgeCls}">Lineage: ${esc(lfLabel)}</span>
-          </div>
-          <div class="organizer-meta">
-            <div class="org-field"><div class="org-field-lbl">Full Name</div>${esc(org.full_name || "—")}</div>
-            <div class="org-field"><div class="org-field-lbl">Email</div>${esc(org.email || "—")}</div>
-            <div class="org-field"><div class="org-field-lbl">Cluster ID / Portal</div><code>${esc(org.assigned_username || "unprovisioned")}</code> · ${esc(org.portal_status)}</div>
-            <div class="org-field"><div class="org-field-lbl">Slurm C/F/T · Bash Hist</div>${org.jobs_completed}/${org.jobs_failed}/${org.jobs_timeout} · ${org.bash_history_lines} lines</div>
-          </div>
-          <p class="lineage-note"><strong>Lineage Assessment:</strong> ${esc(org.lineage_note)}</p>
-          <div class="org-field-lbl" style="margin-bottom:6px;color:var(--warn)">Tailored 3-Question Oral Interview Guide</div>
-          <ol class="oral-list">${questions}</ol>
-        </div>`;
-    }
+    }).join("");
 
     const inOverlay = state.selectedIds.includes(p.id);
+    const squadFull = !inOverlay && state.selectedIds.length >= MAX_SQUAD;
     const roleFit = getRoleFit(p);
+    const titles = getAchievementTitles(p);
+    const titleRackHtml = titles
+      .map(
+        (t) =>
+          `<span class="title-pill tier-${t.tier}" title="${esc(t.reason)}">${t.icon} ${esc(t.en)} <span class="t-zh">${esc(t.zh)}</span></span>`
+      )
+      .join("");
+
     section.innerHTML = `
       <div class="detail-header">
         <div>
@@ -835,25 +776,21 @@
             ${prHtml}
             <span class="badge ${statusCls}">${esc(pub.status_badge)}</span>
             <span class="role-tag ${roleFit.cls}">Best Fit · ${esc(roleFit.label)}</span>
-            <span class="badge badge-arch">${esc(pub.archetype)} · ${esc(pub.archetype_zh)}</span>
-            <button type="button" class="btn-ghost btn-sm" id="btn-detail-toggle-overlay">
-              ${inOverlay ? "Remove from Squad" : "+ Add to Squad"}
+            <button type="button" class="btn-ghost btn-sm" id="btn-detail-toggle-overlay" ${squadFull ? 'disabled title="Squad full (5/5) — remove a seat chip above first"' : ""}>
+              ${inOverlay ? "Remove from Squad" : squadFull ? "Squad Full (5/5)" : "+ Add to Squad"}
             </button>
           </div>
-          <div class="preset-caption" style="margin-top:6px">
-            ${esc(pub.stack || "No PR stack")} · ${esc(regHtml)} · worst_rel: <code>${esc(fmtWrel(pub.worst_rel))}</code> · ${pub.code_lines.toLocaleString()} LOC
-          </div>
+          <div class="title-rack" aria-label="Earned achievement titles">${titleRackHtml}</div>
+          <div class="preset-caption" style="margin-top:7px">${metaParts.join(" · ")}</div>
         </div>
         <div class="detail-metrics">
           <div class="mini-stat"><div class="mini-stat-val">${pub.avg_v2.toFixed(2)}</div><div class="mini-stat-lbl">8-Axis Avg</div></div>
-          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--tech)">${pub.tech_avg.toFixed(2)}</div><div class="mini-stat-lbl">Tech Avg (R4)</div></div>
-          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--agentic)">${pub.agentic_avg.toFixed(2)}</div><div class="mini-stat-lbl">Agentic Avg (L4)</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--tech)">${pub.tech_avg.toFixed(2)}</div><div class="mini-stat-lbl">HPC Avg</div></div>
+          <div class="mini-stat"><div class="mini-stat-val" style="color:var(--agentic)">${pub.agentic_avg.toFixed(2)}</div><div class="mini-stat-lbl">Agentic Avg</div></div>
           <div class="mini-stat"><div class="mini-stat-val">${tel.jobs_tot} / ${tel.ssh_tot}</div><div class="mini-stat-lbl">Jobs / SSH (${tel.short60_pct}% &lt;60s)</div></div>
         </div>
       </div>
       <div class="evidence-grid">${evCards}</div>
-      ${oldStripHtml}
-      ${organizerHtml}
     `;
 
     const toggleBtn = $("btn-detail-toggle-overlay");
@@ -862,7 +799,7 @@
     }
   }
 
-  // ---------- Participant Table ----------
+  // ---------- Hall of Fame Table & Mobile Cards ----------
   const FILTERS = [
     { id: "all", label: "All", fn: () => true },
     { id: "graded", label: "Ranked", fn: (p) => p.public_fields.status === "passed" },
@@ -871,38 +808,23 @@
       label: "CUDA <100ms",
       fn: (p) => p.public_fields.status === "passed" && p.public_fields.median_ms != null && p.public_fields.median_ms < 100,
     },
-    {
-      id: "hpc_strong",
-      label: "HPC ≥7",
-      fn: (p) => p.public_fields.tech_avg >= 7.0,
-    },
-    {
-      id: "agentic_strong",
-      label: "Agentic ≥7",
-      fn: (p) => p.public_fields.agentic_avg >= 7.0,
-    },
-    {
-      id: "eff_strong",
-      label: "Efficiency ≥7",
-      fn: (p) => p.public_fields.scores_v2.efficiency >= 7.0,
-    },
+    { id: "hpc_strong", label: "HPC ≥7", fn: (p) => p.public_fields.tech_avg >= 7.0 },
+    { id: "agentic_strong", label: "Agentic ≥7", fn: (p) => p.public_fields.agentic_avg >= 7.0 },
+    { id: "eff_strong", label: "Efficiency ≥7", fn: (p) => p.public_fields.scores_v2.efficiency >= 7.0 },
     {
       id: "plateau",
       label: "PyTorch & Rising",
       fn: (p) => p.public_fields.status === "passed" && (p.public_fields.median_ms == null || p.public_fields.median_ms >= 100),
     },
-    {
-      id: "exploring",
-      label: "Exploring / Unranked",
-      fn: (p) => p.public_fields.status !== "passed",
-    },
+    { id: "exploring", label: "Exploring / Unranked", fn: (p) => p.public_fields.status !== "passed" },
   ];
 
   function getFilteredSortedParticipants() {
-    const filterObj = FILTERS.find((f) => f.id === state.filter) || FILTERS[0];
+    const fObj = FILTERS.find((f) => f.id === state.filter) || FILTERS[0];
     const q = state.search.trim().toLowerCase();
+
     const list = DATA.participants.filter((p) => {
-      if (!filterObj.fn(p)) return false;
+      if (!fObj.fn(p)) return false;
       if (!q) return true;
       const pub = p.public_fields;
       const hay = [
@@ -912,16 +834,9 @@
         pub.archetype,
         pub.archetype_zh,
         getRoleFit(p).label,
+        ...getAchievementTitles(p).map((t) => `${t.en} ${t.zh}`),
         pub.status_badge,
       ];
-      if (state.organizerMode && p.organizer_fields) {
-        hay.push(
-          p.organizer_fields.full_name || "",
-          p.organizer_fields.email || "",
-          p.organizer_fields.assigned_username || "",
-          p.organizer_fields.lineage_flag || ""
-        );
-      }
       return hay.join(" ").toLowerCase().includes(q);
     });
 
@@ -935,7 +850,6 @@
       if (key === "tech_avg") return pub.tech_avg;
       if (key === "agentic_avg") return pub.agentic_avg;
       if (key === "jobs") return pub.cluster_telemetry.jobs_tot;
-      if (key === "ssh") return pub.cluster_telemetry.ssh_tot;
       if (pub.scores_v2[key] != null) return pub.scores_v2[key];
       return 0;
     };
@@ -969,14 +883,14 @@
 
     const cols = [
       { key: "rank", label: "Rk", align: "right" },
-      { key: "handle", label: "Participant", align: "left" },
-      ...(state.organizerMode ? [{ key: "org_id", label: "Cluster / Name", align: "left", nosort: true }] : []),
+      { key: "handle", label: "Contestant & Role", align: "left" },
       { key: "ms", label: "Official ms", align: "right" },
       { key: "avg_v2", label: "8-Avg", align: "right" },
-      ...DATA.axes.map((a) => ({ key: a.key, label: a.short, align: "right" })),
-      { key: "jobs", label: "Jobs", align: "right" },
-      { key: "ssh", label: "SSH", align: "right" },
-      { key: "arch", label: "Best-Fit Role", align: "left", nosort: true },
+      { key: "tech_avg", label: "HPC", align: "right" },
+      { key: "agentic_avg", label: "Agentic", align: "right" },
+      { key: "jobs", label: "Jobs · SSH", align: "right" },
+      { key: "title", label: "Lead Title", align: "left", nosort: true },
+      { key: "actions", label: "Squad", align: "right", nosort: true },
     ];
 
     $("roster-thead").innerHTML = `<tr>${cols
@@ -987,49 +901,47 @@
       })
       .join("")}</tr>`;
 
+    const squadFull = state.selectedIds.length >= MAX_SQUAD;
+
     $("roster-tbody").innerHTML = rows
       .map((p) => {
         const pub = p.public_fields;
-        const org = p.organizer_fields || {};
+        const tel = pub.cluster_telemetry;
         const col = getColorForId(p.id);
         const selCls = col ? "selected" : "";
         const focCls = state.focusedId === p.id ? "focused" : "";
         const dotStyle = col ? `background:${col.stroke};border-color:${col.stroke}` : "";
         const prBit = pub.pr_number ? `<span style="color:var(--ink-3);font-family:var(--mono);font-size:11px">#${pub.pr_number}</span>` : "";
-
-        let orgCell = "";
-        if (state.organizerMode) {
-          const flagDot =
-            org.lineage_flag === "needs_oral_check" || org.lineage_flag === "unsubmitted_clone"
-              ? `<span class="badge badge-fail" style="margin-left:5px;padding:1px 6px;font-size:10px">CHECK</span>`
-              : "";
-          orgCell = `<td class="left"><code>${esc(org.assigned_username || "—")}</code> <span style="color:var(--ink-3)">${esc(org.full_name || "")}</span>${flagDot}</td>`;
-        }
-
         const msCell =
           pub.status === "passed"
             ? `<strong>${esc(fmtMs(pub.median_ms))}</strong>`
             : `<span style="color:var(--ink-3)">${esc(pub.status_badge)}</span>`;
-
-        const axisCells = DATA.axes
-          .map((a) => {
-            const v = pub.scores_v2[a.key];
-            return `<td><span class="score-pill ${scoreClass(v)}">${v.toFixed(1)}</span></td>`;
-          })
-          .join("");
-
         const roleFit = getRoleFit(p);
+        const leadTitle = getAchievementTitles(p)[0];
+        const disabledAttr = !col && squadFull ? 'disabled title="Squad full (5/5) — remove a seat chip above first"' : "";
+        const btnLabel = col ? "✓ In Squad" : squadFull ? "Full" : "+ Squad";
+
         return `
           <tr class="${selCls} ${focCls}" data-row-id="${esc(p.id)}">
             <td>${pub.rank != null ? pub.rank : "—"}</td>
-            <td class="left"><span class="cell-handle"><span class="row-dot" style="${dotStyle}"></span>${esc(pub.github_login)} ${prBit}</span></td>
-            ${orgCell}
+            <td class="left">
+              <div class="cell-id-stack">
+                <span class="cell-handle"><span class="row-dot" style="${dotStyle}"></span>${esc(pub.github_login)} ${prBit}</span>
+                <span class="handle-sub">${esc(roleFit.label)}</span>
+              </div>
+            </td>
             <td>${msCell}</td>
             <td><strong>${pub.avg_v2.toFixed(2)}</strong></td>
-            ${axisCells}
-            <td>${pub.cluster_telemetry.jobs_tot}</td>
-            <td>${pub.cluster_telemetry.ssh_tot}</td>
-            <td class="left"><span class="role-tag ${roleFit.cls}">${esc(roleFit.label)}</span></td>
+            <td><span class="score-pill score-hpc">${pub.tech_avg.toFixed(1)}</span></td>
+            <td><span class="score-pill score-ag">${pub.agentic_avg.toFixed(1)}</span></td>
+            <td style="font-family:var(--mono);font-size:11.5px;color:var(--ink-2)">${tel.jobs_tot} · ${tel.ssh_tot}</td>
+            <td class="left"><span class="title-pill compact tier-${leadTitle.tier}" title="${esc(leadTitle.reason)}">${leadTitle.icon} ${esc(leadTitle.en)}</span></td>
+            <td>
+              <div class="tbl-actions">
+                <button type="button" class="tbl-btn ${col ? "in-squad" : ""}" data-row-squad="${esc(p.id)}" ${disabledAttr}>${btnLabel}</button>
+                <button type="button" class="tbl-btn inspect" data-row-inspect="${esc(p.id)}">Inspect</button>
+              </div>
+            </td>
           </tr>`;
       })
       .join("");
@@ -1044,17 +956,15 @@
       host.innerHTML = `<div class="preset-caption" style="padding:12px 4px">No participants match the current filter and search query.</div>`;
       return;
     }
+    const squadFull = state.selectedIds.length >= MAX_SQUAD;
     host.innerHTML = rows
       .map((p) => {
         const pub = p.public_fields;
-        const org = p.organizer_fields || {};
         const tel = pub.cluster_telemetry;
         const col = getColorForId(p.id);
         const selCls = col ? "selected" : "";
         const focCls = state.focusedId === p.id ? "focused" : "";
-        const dotHtml = col
-          ? `<span class="chip-swatch" style="background:${col.stroke}"></span>`
-          : "";
+        const dotHtml = col ? `<span class="chip-swatch" style="background:${col.stroke}"></span>` : "";
         const rankTxt = pub.rank != null ? `#${pub.rank}` : "—";
         const prHtml = pub.pr_number ? `<span class="rc-pr">#${pub.pr_number}</span>` : "";
         const msHtml =
@@ -1062,24 +972,15 @@
             ? `<div class="rc-ms">${esc(fmtMs(pub.median_ms))}</div>`
             : `<div class="rc-ms muted">${esc(pub.status_badge)}</div>`;
 
-        let orgHtml = "";
-        if (state.organizerMode && p.organizer_fields) {
-          const checkBadge =
-            org.lineage_flag === "needs_oral_check" || org.lineage_flag === "unsubmitted_clone"
-              ? `<span class="badge badge-fail" style="padding:1px 6px;font-size:10px">CHECK</span>`
-              : "";
-          orgHtml = `
-            <div class="rc-org-row">
-              <span><code>${esc(org.assigned_username || "unprov")}</code> · ${esc(org.full_name || "—")}</span>
-              ${checkBadge}
-            </div>`;
-        }
-
         const hpcPct = Math.max(0, Math.min(100, pub.tech_avg * 10));
         const agPct = Math.max(0, Math.min(100, pub.agentic_avg * 10));
         const roleFit = getRoleFit(p);
+        const leadTitle = getAchievementTitles(p)[0];
+        const disabledAttr = !col && squadFull ? "disabled" : "";
         const compareBtnContent = col
           ? `<span class="chip-swatch" style="background:${col.stroke}"></span><span>✓ In Squad</span>`
+          : squadFull
+          ? `<span>Squad Full (5/5)</span>`
           : `<span>+ Add to Squad</span>`;
 
         return `
@@ -1093,12 +994,12 @@
                 </div>
                 <div class="rc-badges">
                   ${prHtml}
+                  <span class="title-pill compact tier-${leadTitle.tier}">${leadTitle.icon} ${esc(leadTitle.en)}</span>
                   <span class="role-tag ${roleFit.cls}">${esc(roleFit.label)}</span>
                 </div>
               </div>
               ${msHtml}
             </div>
-            ${orgHtml}
             <div class="rc-row2">
               <div class="rc-avg-box">
                 <span class="rc-avg-val">${pub.avg_v2.toFixed(2)}</span>
@@ -1122,7 +1023,7 @@
               </div>
             </div>
             <div class="rc-actions">
-              <button type="button" class="rc-btn ${col ? "in-radar" : ""}" data-card-compare="${esc(p.id)}">
+              <button type="button" class="rc-btn ${col ? "in-radar" : ""}" data-card-compare="${esc(p.id)}" ${disabledAttr}>
                 ${compareBtnContent}
               </button>
               <button type="button" class="rc-btn inspect-btn" data-card-inspect="${esc(p.id)}">
@@ -1137,6 +1038,7 @@
   // ---------- State Mutations ----------
   function toggleOverlay(id) {
     state.activePresetId = null;
+    state.squadNotice = "";
     const idx = state.selectedIds.indexOf(id);
     if (idx >= 0) {
       state.selectedIds.splice(idx, 1);
@@ -1145,7 +1047,10 @@
       }
     } else {
       if (state.selectedIds.length >= MAX_SQUAD) {
-        state.selectedIds.shift();
+        state.squadNotice = `Squad is full (${MAX_SQUAD}/${MAX_SQUAD} seats) — remove a handle chip above to swap someone in.`;
+        state.focusedId = id;
+        renderAll();
+        return;
       }
       state.selectedIds.push(id);
       state.focusedId = id;
@@ -1154,28 +1059,12 @@
   }
 
   function applyPreset(presetId) {
-    const preset = CONTESTANT_PRESETS.find((p) => p.id === presetId) || DATA.presets.find((p) => p.id === presetId);
+    const preset = CONTESTANT_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     state.activePresetId = preset.id;
+    state.squadNotice = "";
     state.selectedIds = preset.handles.filter((h) => byId.has(h)).slice(0, MAX_SQUAD);
     state.focusedId = state.selectedIds[0] || state.focusedId;
-    state.viewMode = preset.mode || "v2";
-    renderAll();
-  }
-
-  function setViewMode(mode) {
-    state.viewMode = mode;
-    if (state.pinnedAxis && mode === "v2" && state.pinnedAxis.chartType === "old") {
-      state.pinnedAxis = null;
-    }
-    if (mode === "compare" && window.innerWidth > 860) {
-      $("diagnostic-banner").open = true;
-    }
-    renderAll();
-  }
-
-  function togglePrivacyMode() {
-    state.organizerMode = !state.organizerMode;
     renderAll();
   }
 
@@ -1190,21 +1079,42 @@
     toggle.setAttribute("aria-label", state.menuOpen ? "Close menu" : "Open menu");
   }
 
-  // ---------- Exports (strictly privacy-aware) ----------
+  // ---------- Allowlisted Public Exports ----------
   function buildExportPayload() {
-    if (state.organizerMode) {
-      return {
-        ...DATA,
-        privacy_mode: "organizer",
-      };
-    }
     return {
-      ...DATA,
+      updated_at_utc: DATA.source_generated_at_utc,
       privacy_mode: "public",
-      participants: DATA.participants.map((p) => ({
-        id: p.id,
-        public_fields: p.public_fields,
+      axes: DATA.axes.map(({ key, en, zh, short, hemisphere, description }) => ({
+        key, en, zh, short, hemisphere, description,
       })),
+      summary_stats: {
+        total_registered: DATA.summary_stats.total_registered,
+        open_prs: DATA.summary_stats.open_prs,
+        passing_latest: DATA.summary_stats.passing_latest,
+        failed_latest: DATA.summary_stats.failed_latest,
+        active_no_pr: DATA.summary_stats.active_no_pr,
+        unprovisioned: DATA.summary_stats.unprovisioned,
+        baselines_ms: DATA.summary_stats.baselines_ms,
+      },
+      participants: DATA.participants.map((p) => {
+        const pub = p.public_fields;
+        return {
+          github_login: pub.github_login,
+          rank: pub.rank,
+          pr_number: pub.pr_number,
+          status: pub.status,
+          stack: pub.stack,
+          median_ms: pub.median_ms,
+          speedup_vs_cpu: pub.speedup_vs_cpu,
+          avg_8axis: pub.avg_v2,
+          hpc_avg: pub.tech_avg,
+          agentic_avg: pub.agentic_avg,
+          role_fit: getRoleFit(p).label,
+          lead_title: getAchievementTitles(p)[0].en,
+          scores: pub.scores_v2,
+          cluster_telemetry: pub.cluster_telemetry,
+        };
+      }),
     };
   }
 
@@ -1222,19 +1132,17 @@
       "status",
       "stack",
       "median_ms",
-      "avg_v2",
-      "tech_avg",
+      "avg_8axis",
+      "hpc_avg",
       "agentic_avg",
+      "role_fit",
+      "lead_title",
       ...DATA.axes.map((a) => a.key),
       "jobs_tot",
       "ssh_tot",
       "gpu_min",
       "short60_pct",
-      "archetype",
     ];
-    if (state.organizerMode) {
-      headers.push("full_name", "email", "assigned_username", "lineage_flag");
-    }
     const lines = [headers.join(",")];
     for (const p of rows) {
       const pub = p.public_fields;
@@ -1249,33 +1157,23 @@
         pub.avg_v2,
         pub.tech_avg,
         pub.agentic_avg,
+        getRoleFit(p).label,
+        getAchievementTitles(p)[0].en,
         ...DATA.axes.map((a) => pub.scores_v2[a.key]),
         tel.jobs_tot,
         tel.ssh_tot,
         tel.gpu_min,
         tel.short60_pct,
-        pub.archetype,
       ];
-      if (state.organizerMode && p.organizer_fields) {
-        vals.push(
-          p.organizer_fields.full_name ?? "",
-          p.organizer_fields.email ?? "",
-          p.organizer_fields.assigned_username ?? "",
-          p.organizer_fields.lineage_flag ?? ""
-        );
-      }
       lines.push(vals.map(csvEscape).join(","));
     }
-    const modeTag = state.organizerMode ? "organizer" : "public";
-    downloadFile(`legacyflow-capability-radar-${modeTag}.csv`, lines.join("\n") + "\n", "text/csv;charset=utf-8");
+    downloadFile("legacyflow-capability-radar.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
   }
 
   function exportJson() {
-    const payload = buildExportPayload();
-    const modeTag = state.organizerMode ? "organizer" : "public";
     downloadFile(
-      `legacyflow-capability-radar-${modeTag}.json`,
-      JSON.stringify(payload, null, 2) + "\n",
+      "legacyflow-capability-radar.json",
+      JSON.stringify(buildExportPayload(), null, 2) + "\n",
       "application/json;charset=utf-8"
     );
   }
@@ -1299,14 +1197,6 @@
       hullBtn.classList.toggle("active", state.showHull);
       hullBtn.setAttribute("aria-pressed", String(state.showHull));
     }
-
-    const privBtn = $("btn-privacy-toggle");
-    privBtn.classList.toggle("organizer", state.organizerMode);
-    privBtn.setAttribute("aria-pressed", String(state.organizerMode));
-    privBtn.title = state.organizerMode
-      ? "Organizer Mode (PII unlocked) — click to switch to Public Mode"
-      : "Public Mode (PII hidden) — click to unlock Organizer Mode";
-    $("privacy-label").textContent = state.organizerMode ? "Organizer" : "Public";
   }
 
   function renderAll() {
@@ -1320,6 +1210,14 @@
     renderTable();
   }
 
+  function scrollToDetail() {
+    const detail = $("detail-section");
+    if (detail) {
+      detail.scrollIntoView({ behavior: "smooth", block: "start" });
+      detail.focus({ preventScroll: true });
+    }
+  }
+
   // ---------- Event Wiring ----------
   function bindEvents() {
     $("menu-toggle").addEventListener("click", (e) => {
@@ -1328,27 +1226,19 @@
     });
 
     $("site-menu").addEventListener("click", (e) => {
-      if (e.target.closest("a, button")) {
-        setMenuOpen(false);
-      }
+      if (e.target.closest("a, button")) setMenuOpen(false);
     });
 
     document.addEventListener("click", (e) => {
-      if (state.menuOpen && !e.target.closest(".topbar")) {
-        setMenuOpen(false);
-      }
+      if (state.menuOpen && !e.target.closest(".topbar")) setMenuOpen(false);
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.menuOpen) {
-        setMenuOpen(false);
-      }
+      if (e.key === "Escape" && state.menuOpen) setMenuOpen(false);
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 860 && state.menuOpen) {
-        setMenuOpen(false);
-      }
+      if (window.innerWidth > 860 && state.menuOpen) setMenuOpen(false);
     });
 
     $("dismiss-readout").addEventListener("click", () => {
@@ -1371,6 +1261,7 @@
       const chip = e.target.closest("[data-focus-id]");
       if (chip) {
         state.focusedId = chip.dataset.focusId;
+        state.squadNotice = "";
         renderAll();
       }
     });
@@ -1382,22 +1273,22 @@
         renderAll();
       });
     }
+
     const synHost = $("squad-synergy");
     if (synHost) {
       synHost.addEventListener("click", (e) => {
         const addBtn = e.target.closest("[data-add-squad]");
-        if (addBtn) {
-          toggleOverlay(addBtn.dataset.addSquad);
-        }
+        if (addBtn) toggleOverlay(addBtn.dataset.addSquad);
       });
     }
+
     $("btn-clear-overlay").addEventListener("click", () => {
       state.activePresetId = null;
+      state.squadNotice = "";
       state.selectedIds = [];
       renderAll();
     });
 
-    $("btn-privacy-toggle").addEventListener("click", togglePrivacyMode);
     $("btn-export-csv").addEventListener("click", exportCsv);
     $("btn-export-json").addEventListener("click", exportJson);
 
@@ -1431,11 +1322,7 @@
       if (insp) {
         state.focusedId = insp.dataset.cardInspect;
         renderAll();
-        const detail = $("detail-section");
-        if (detail) {
-          detail.scrollIntoView({ behavior: "smooth", block: "start" });
-          detail.focus({ preventScroll: true });
-        }
+        scrollToDetail();
       }
     });
 
@@ -1453,9 +1340,25 @@
     });
 
     $("roster-tbody").addEventListener("click", (e) => {
+      const sq = e.target.closest("[data-row-squad]");
+      if (sq) {
+        e.stopPropagation();
+        toggleOverlay(sq.dataset.rowSquad);
+        return;
+      }
+      const insp = e.target.closest("[data-row-inspect]");
+      if (insp) {
+        e.stopPropagation();
+        state.focusedId = insp.dataset.rowInspect;
+        renderAll();
+        scrollToDetail();
+        return;
+      }
       const tr = e.target.closest("[data-row-id]");
-      if (!tr) return;
-      toggleOverlay(tr.dataset.rowId);
+      if (tr) {
+        state.focusedId = tr.dataset.rowId;
+        renderAll();
+      }
     });
   }
 

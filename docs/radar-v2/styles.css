@@ -268,8 +268,8 @@ code {
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 26px 0 20px;
+  gap: 12px;
+  padding: 18px 0 14px;
 }
 
 .kicker {
@@ -277,14 +277,14 @@ code {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--tech);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .hero h1 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(30px, 4.2vw, 48px);
+  font-size: clamp(28px, 3.6vw, 40px);
   line-height: 1.06;
   letter-spacing: -0.032em;
   color: var(--ink);
@@ -294,8 +294,8 @@ code {
   margin: 0;
   color: var(--ink-2);
   max-width: 64ch;
-  font-size: 15.5px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.48;
 }
 
 .hl-tech {
@@ -311,19 +311,19 @@ code {
 .kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .kpi-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 13px 15px;
+  padding: 9px 13px;
   min-width: 0;
 }
 
 .kpi-val {
-  font: 600 18px/1.15 var(--mono);
+  font: 600 16.5px/1.15 var(--mono);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
@@ -334,10 +334,10 @@ code {
 .kpi-val.accent-coral { color: var(--tech); }
 
 .kpi-lbl {
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 3px;
+  font-size: 11.5px;
   color: var(--ink-3);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* ASC27 Team Formation Callout */
@@ -345,9 +345,9 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
+  gap: 10px 18px;
   flex-wrap: wrap;
-  padding: 13px 16px;
+  padding: 10px 14px;
   background: var(--tech-soft);
   border: 1px solid var(--tech-border);
   border-left: 3px solid var(--tech);
@@ -649,6 +649,77 @@ code {
 .role-tag.agentic { background: var(--agentic-soft); color: var(--agentic); border-color: var(--agentic-border); }
 .role-tag.balanced { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
 
+/* Gaming Achievement Titles & Medals (Warm Archival Editorial — Zero Neon) */
+.title-rack {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font: 600 11.5px/1.25 var(--sans);
+  border: 1px solid var(--border-strong);
+  background: var(--paper-alt);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.title-pill .t-zh {
+  font-weight: 500;
+  opacity: 0.78;
+  font-size: 11px;
+}
+
+.title-pill.tier-crown {
+  background: linear-gradient(180deg, #fcf4dc 0%, #f4e2b4 100%);
+  border-color: #9e6b17;
+  color: #5e3404;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.title-pill.tier-mythic {
+  background: #f8efd9;
+  border-color: rgba(154, 91, 19, 0.42);
+  color: #7c470b;
+}
+
+.title-pill.tier-signature {
+  background: var(--tech-soft);
+  border-color: var(--tech-border);
+  color: var(--tech);
+}
+
+.title-pill.tier-tactical {
+  background: var(--agentic-soft);
+  border-color: var(--agentic-border);
+  color: var(--agentic);
+}
+
+.title-pill.tier-craft {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.title-pill.tier-rare {
+  background: var(--plum-soft);
+  border-color: var(--plum-border);
+  color: var(--plum);
+}
+
+.title-pill.compact {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
 .methodology-note {
   margin-top: 0;
   margin-bottom: 18px;
@@ -708,6 +779,13 @@ code {
 }
 
 .chip-remove {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -4px -5px -4px 0;
   border: 0;
   background: transparent;
   color: var(--ink-3);
@@ -715,6 +793,13 @@ code {
   line-height: 1;
   padding: 0 2px;
   cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chip-remove::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 .chip-remove:hover {
@@ -825,6 +910,14 @@ details[open] > .accordion-summary::after {
 .radar-stage #new-radar-col {
   grid-column: 1;
   grid-row: 3;
+}
+
+@media (min-width: 961px) {
+  .radar-stage #new-radar-col {
+    position: sticky;
+    top: 68px;
+    align-self: start;
+  }
 }
 
 .radar-stage #axis-readout {
@@ -1058,6 +1151,33 @@ details[open] > .accordion-summary::after {
   overflow: visible;
 }
 
+.canvas-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font: 500 11px/1.3 var(--mono);
+  color: var(--ink-3);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hull-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed #151514;
+  opacity: 0.8;
+}
+
 .radar-axis-label {
   cursor: pointer;
   touch-action: manipulation;
@@ -1277,7 +1397,7 @@ details[open] > .accordion-summary::after {
 }
 
 .ev-name {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1719,9 +1839,13 @@ details[open] > .accordion-summary::after {
 }
 
 .rc-btn.inspect-btn {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.rc-btn.inspect-btn:hover {
   background: var(--paper-alt);
-  border-color: var(--border);
-  color: var(--ink-2);
 }
 
 .table-count {
@@ -1741,7 +1865,7 @@ details[open] > .accordion-summary::after {
   width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
-  min-width: 980px;
+  min-width: 700px;
 }
 
 .roster-table th {
@@ -1752,7 +1876,7 @@ details[open] > .accordion-summary::after {
   font: 600 10.5px/1.2 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 10px 8px;
+  padding: 9px 6px;
   text-align: right;
   border-bottom: 1px solid var(--border-strong);
   white-space: nowrap;
@@ -1774,7 +1898,7 @@ details[open] > .accordion-summary::after {
 }
 
 .roster-table td {
-  padding: 9px 8px;
+  padding: 8px 6px;
   border-bottom: 1px solid var(--border);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1807,6 +1931,70 @@ details[open] > .accordion-summary::after {
   color: var(--ink);
 }
 
+.cell-id-stack {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.handle-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-3);
+  padding-left: 16px;
+}
+
+.tbl-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tbl-btn {
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 11.5px/1.2 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.tbl-btn:hover:not(:disabled) {
+  background: var(--paper-alt);
+}
+
+.tbl-btn.in-squad {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.tbl-btn.inspect {
+  background: var(--paper);
+  border-color: var(--border);
+  color: var(--ink-2);
+}
+
+.tbl-btn:disabled,
+.rc-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.score-hpc { background: var(--tech-soft); color: var(--tech); }
+.score-ag { background: var(--agentic-soft); color: var(--agentic); }
+
+.squad-notice {
+  font: 500 12px/1.3 var(--mono);
+  color: var(--tech);
+  background: var(--tech-soft);
+  border: 1px solid var(--tech-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
 .row-dot {
   width: 9px;
   height: 9px;
@@ -1884,6 +2072,18 @@ details[open] > .accordion-summary::after {
   font-size: 12px;
   border-top: 1px solid var(--border);
   margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .mobile-sort {
+    display: inline-flex;
+  }
+  .table-scroll {
+    display: none;
+  }
+  .roster-cards {
+    display: flex;
+  }
 }
 
 @media (max-width: 960px) {
@@ -2032,15 +2232,6 @@ details[open] > .accordion-summary::after {
   .search-wrap input {
     width: 100%;
   }
-  .mobile-sort {
-    display: inline-flex;
-  }
-  .table-scroll {
-    display: none;
-  }
-  .roster-cards {
-    display: flex;
-  }
 }
 
 @media (max-width: 640px) {
@@ -2075,6 +2266,9 @@ details[open] > .accordion-summary::after {
     padding: 0 6px;
     font-size: 11px;
     margin-bottom: 4px;
+  }
+  .radar-axis-label text:last-of-type {
+    font-size: 14px;
   }
   .evidence-grid {
     grid-template-columns: 1fr;
