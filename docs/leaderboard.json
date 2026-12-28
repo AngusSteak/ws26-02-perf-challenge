@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T07:13:42.712918+00:00",
+  "updated": "2026-12-28T07:14:59.408028+00:00",
   "entries": [
     {
       "handle": "wylited",
@@ -443,6 +443,26 @@
           "ms": 339.339316,
           "sha": "f0af702868ca212af3ff49db2627ce9b10ad4cf5",
           "at": "2026-12-25T18:27:58.116853+00:00"
+        }
+      ]
+    },
+    {
+      "handle": "nikon11113342434",
+      "sha": "e1ff9a53ca3c364be34c3d41a4bd09fae6140c91",
+      "pr": 37,
+      "ms": 418.886116,
+      "device": "GPU",
+      "stack": "PyTorch CUDA",
+      "regimes": {
+        "attention": 18.807492,
+        "diffusion": 302.280698,
+        "hotspot": 98.023051
+      },
+      "history": [
+        {
+          "ms": 418.886116,
+          "sha": "e1ff9a53ca3c364be34c3d41a4bd09fae6140c91",
+          "at": "2026-12-28T07:14:58.136709+00:00"
         }
       ]
     },
