@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T07:09:40.936059+00:00",
+  "updated": "2026-12-28T07:12:14.661359+00:00",
   "entries": [
     {
       "handle": "wylited",
@@ -353,6 +353,26 @@
           "ms": 71.138923,
           "sha": "ddccb772611c2a0cb3ee106171c9e62521e7a2c4",
           "at": "2026-12-25T19:46:39.310381+00:00"
+        }
+      ]
+    },
+    {
+      "handle": "Noky-workplace",
+      "sha": "cdeec31d75a08437daf2b14660ed4c1df539ed3d",
+      "pr": 38,
+      "ms": 94.91193899999999,
+      "device": "GPU",
+      "stack": "CUDA sm_70",
+      "regimes": {
+        "attention": 19.888021,
+        "diffusion": 42.461139,
+        "hotspot": 32.042668
+      },
+      "history": [
+        {
+          "ms": 94.91193899999999,
+          "sha": "cdeec31d75a08437daf2b14660ed4c1df539ed3d",
+          "at": "2026-12-28T07:12:12.792362+00:00"
         }
       ]
     },
