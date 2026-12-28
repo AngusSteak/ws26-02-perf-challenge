@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-28T13:42:04.667739+00:00",
-  "source_generated_at_utc": "2026-12-28T13:42:00.758248+00:00",
+  "generated_at_utc": "2026-12-28T13:52:24.580951+00:00",
+  "source_generated_at_utc": "2026-12-28T13:52:20.758892+00:00",
   "axes": [
     {
       "key": "perf",
@@ -178,11 +178,11 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 950,
+          "jobs_tot": 954,
           "ssh_tot": 3035,
           "ssh_peak_hr": 281,
-          "gpu_min": 1654.8,
-          "short60_pct": 42.7
+          "gpu_min": 1665.5,
+          "short60_pct": 42.8
         },
         "scores_v2": {
           "perf": 9.7,
@@ -203,9 +203,9 @@
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,786x vs CPU in 950 jobs (1654.8 GPU-min, 43% <60s jobs).",
+          "efficiency": "3,786x vs CPU in 954 jobs (1665.5 GPU-min, 43% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
-          "harness": "950 Slurm jobs, 3035 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
+          "harness": "954 Slurm jobs, 3035 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         }
       }
     },
@@ -1860,11 +1860,11 @@
         "archetype": "CPU / Hybrid Explorer",
         "archetype_zh": "CPU／混合探索者",
         "cluster_telemetry": {
-          "jobs_tot": 4,
-          "ssh_tot": 8,
+          "jobs_tot": 5,
+          "ssh_tot": 9,
           "ssh_peak_hr": 3,
-          "gpu_min": 56.9,
-          "short60_pct": 25.0
+          "gpu_min": 60.8,
+          "short60_pct": 20.0
         },
         "scores_v2": {
           "perf": 0.5,
@@ -1874,20 +1874,20 @@
           "independence": 7.2,
           "efficiency": 1.0,
           "redteam": 3.0,
-          "harness": 2.1
+          "harness": 2.3
         },
-        "avg_v2": 3.14,
+        "avg_v2": 3.16,
         "tech_avg": 2.95,
-        "agentic_avg": 3.33,
+        "agentic_avg": 3.38,
         "evidence_v2": {
           "perf": "Official 3-regime median 53719.02 ms (0.8× vs 44.3 s CPU on V100).",
           "hw_sys": "CPU NumPy only, no GPU/OpenMP/SIMD path.",
           "algo_num": "40-LOC pure NumPy FP64 with P@M@P.T factorization and stable softmax (53,719 ms); no GPU, SIMD, or OpenMP path.",
           "resilience": "Exact FP64 pass (worst_rel=3.55e-11) in 40 LOC, slower than 44.3 s CPU baseline.",
           "independence": "Minimal 40-LOC pure NumPy implementation.",
-          "efficiency": "1x vs CPU in 4 jobs (56.9 GPU-min, 25% <60s jobs).",
+          "efficiency": "1x vs CPU in 5 jobs (60.8 GPU-min, 20% <60s jobs).",
           "redteam": "Basic public correctness verification on pure NumPy baseline.",
-          "harness": "4 Slurm jobs, 8 SSH sessions (peak 3/hr); interactive shell workflow."
+          "harness": "5 Slurm jobs, 9 SSH sessions (peak 3/hr); interactive shell workflow."
         }
       }
     },
