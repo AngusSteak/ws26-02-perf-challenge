@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-28T11:38:04.516181+00:00",
-  "source_generated_at_utc": "2026-12-28T11:38:00.753145+00:00",
+  "generated_at_utc": "2026-12-28T12:40:04.475442+00:00",
+  "source_generated_at_utc": "2026-12-28T12:40:00.759396+00:00",
   "axes": [
     {
       "key": "perf",
@@ -178,11 +178,11 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 918,
-          "ssh_tot": 2810,
+          "jobs_tot": 935,
+          "ssh_tot": 2961,
           "ssh_peak_hr": 281,
-          "gpu_min": 1519.3,
-          "short60_pct": 42.5
+          "gpu_min": 1587.3,
+          "short60_pct": 42.7
         },
         "scores_v2": {
           "perf": 9.7,
@@ -192,20 +192,20 @@
           "independence": 9.6,
           "efficiency": 7.1,
           "redteam": 9.6,
-          "harness": 9.3
+          "harness": 9.4
         },
-        "avg_v2": 9.0,
+        "avg_v2": 9.01,
         "tech_avg": 9.1,
-        "agentic_avg": 8.9,
+        "agentic_avg": 8.93,
         "evidence_v2": {
           "perf": "Official 3-regime median 11.70 ms (3,786.5× vs 44.3 s CPU on V100).",
           "hw_sys": "custom sm_70 CUDA (4 native files), zero-PyTorch ctypes, OpenMP, AVX2/SIMD, PCIe host codec, async overlap, diffusion 4.93ms.",
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,786x vs CPU in 918 jobs (1519.3 GPU-min, 42% <60s jobs).",
+          "efficiency": "3,786x vs CPU in 935 jobs (1587.3 GPU-min, 43% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
-          "harness": "918 Slurm jobs, 2810 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
+          "harness": "935 Slurm jobs, 2961 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         }
       }
     },
@@ -927,39 +927,39 @@
           "diffusion": 42.46,
           "hotspot": 32.04
         },
-        "code_lines": 68,
-        "native_files_count": 1,
+        "code_lines": 790,
+        "native_files_count": 3,
         "archetype": "CPU / Hybrid Explorer",
         "archetype_zh": "CPU／混合探索者",
         "cluster_telemetry": {
-          "jobs_tot": 27,
+          "jobs_tot": 30,
           "ssh_tot": 4,
           "ssh_peak_hr": 1,
-          "gpu_min": 35.9,
-          "short60_pct": 51.9
+          "gpu_min": 40.1,
+          "short60_pct": 50.0
         },
         "scores_v2": {
           "perf": 5.1,
-          "hw_sys": 4.6,
-          "algo_num": 5.9,
-          "resilience": 7.8,
+          "hw_sys": 6.2,
+          "algo_num": 6.3,
+          "resilience": 8.2,
           "independence": 9.0,
           "efficiency": 4.9,
           "redteam": 5.0,
           "harness": 2.6
         },
-        "avg_v2": 5.61,
-        "tech_avg": 5.85,
+        "avg_v2": 5.91,
+        "tech_avg": 6.45,
         "agentic_avg": 5.38,
         "evidence_v2": {
           "perf": "Official 3-regime median 94.91 ms (466.8× vs 44.3 s CPU on V100).",
-          "hw_sys": "custom sm_70 CUDA (1 native files).",
-          "algo_num": "attention 仍為完整 N×N 的 p@m@p.T + softmax + @p（未做 tiled/online softmax 或融合），scatter 用 index_put_ accumulate（duplicate-safe 但未做熱點預聚合/去重），diffusion 為每步單一 kernel 的 naive 5-point stencil…",
+          "hw_sys": "custom sm_70 CUDA (3 native files), zero-PyTorch ctypes, OpenMP, AVX2/SIMD, async overlap.",
+          "algo_num": "以 M^T P^T 分解 + Frobenius 範數上界決定是否省略 max-subtraction、P 分 5 段串流累積 Q/U/total 的 online softmax 式重組、grid 分 576 列 band 並逐步推進計算與傳輸重疊、temporal blocking、以及多項式取代 tanh/sin，屬跨階段融合與記憶體階層共同設計。",
           "resilience": "Passed official hidden suite (worst_rel=7.99e-10).",
-          "independence": "Verified CUDA sm_70 PR submission (68 LOC) across 1 native file.",
-          "efficiency": "467x vs CPU in 27 jobs (35.9 GPU-min, 52% <60s jobs).",
+          "independence": "Verified CUDA sm_70 PR submission (790 LOC) across 3 native files.",
+          "efficiency": "467x vs CPU in 30 jobs (40.1 GPU-min, 50% <60s jobs).",
           "redteam": "Verified submission (passed public & hidden suites).",
-          "harness": "27 Slurm jobs, 4 SSH sessions (peak 1/hr); interactive shell workflow."
+          "harness": "30 Slurm jobs, 4 SSH sessions (peak 1/hr); interactive shell workflow."
         }
       }
     },
