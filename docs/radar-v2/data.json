@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-28T15:56:24.488921+00:00",
-  "source_generated_at_utc": "2026-12-28T15:56:20.748147+00:00",
+  "generated_at_utc": "2026-12-28T16:58:04.494698+00:00",
+  "source_generated_at_utc": "2026-12-28T16:58:00.743335+00:00",
   "axes": [
     {
       "key": "perf",
@@ -178,11 +178,11 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 1013,
+          "jobs_tot": 1035,
           "ssh_tot": 3035,
           "ssh_peak_hr": 281,
-          "gpu_min": 1805.1,
-          "short60_pct": 43.6
+          "gpu_min": 1871.4,
+          "short60_pct": 43.8
         },
         "scores_v2": {
           "perf": 9.7,
@@ -203,9 +203,9 @@
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,786x vs CPU in 1013 jobs (1805.1 GPU-min, 44% <60s jobs).",
+          "efficiency": "3,786x vs CPU in 1035 jobs (1871.4 GPU-min, 44% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
-          "harness": "1013 Slurm jobs, 3035 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
+          "harness": "1035 Slurm jobs, 3035 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         }
       }
     },
