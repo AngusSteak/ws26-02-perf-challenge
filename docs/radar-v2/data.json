@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-28T09:34:34.421365+00:00",
-  "source_generated_at_utc": "2026-12-28T09:34:30.759296+00:00",
+  "generated_at_utc": "2026-12-28T09:44:54.640335+00:00",
+  "source_generated_at_utc": "2026-12-28T09:44:50.748783+00:00",
   "axes": [
     {
       "key": "perf",
@@ -178,10 +178,10 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 872,
-          "ssh_tot": 2482,
+          "jobs_tot": 876,
+          "ssh_tot": 2518,
           "ssh_peak_hr": 281,
-          "gpu_min": 1377.4,
+          "gpu_min": 1390.1,
           "short60_pct": 41.9
         },
         "scores_v2": {
@@ -192,20 +192,20 @@
           "independence": 9.6,
           "efficiency": 7.2,
           "redteam": 9.6,
-          "harness": 9.2
+          "harness": 9.3
         },
-        "avg_v2": 9.0,
+        "avg_v2": 9.01,
         "tech_avg": 9.1,
-        "agentic_avg": 8.9,
+        "agentic_avg": 8.93,
         "evidence_v2": {
           "perf": "Official 3-regime median 11.70 ms (3,786.5× vs 44.3 s CPU on V100).",
           "hw_sys": "custom sm_70 CUDA (4 native files), zero-PyTorch ctypes, OpenMP, AVX2/SIMD, PCIe host codec, async overlap, diffusion 4.93ms.",
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,786x vs CPU in 872 jobs (1377.4 GPU-min, 42% <60s jobs).",
+          "efficiency": "3,786x vs CPU in 876 jobs (1390.1 GPU-min, 42% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
-          "harness": "872 Slurm jobs, 2482 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
+          "harness": "876 Slurm jobs, 2518 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         }
       }
     },
