@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-27T15:37:58.133684+00:00",
-  "source_generated_at_utc": "2026-12-27T13:08:57.782348+00:00",
+  "generated_at_utc": "2026-12-28T06:51:56.254996+00:00",
+  "source_generated_at_utc": "2026-12-28T06:51:52.605391+00:00",
   "axes": [
     {
       "key": "perf",
@@ -78,10 +78,13 @@
   ],
   "summary_stats": {
     "total_registered": 37,
+    "total_participants": 38,
     "open_prs": 30,
+    "open_prs_all": 34,
     "passing_latest": 27,
     "failed_latest": 3,
-    "active_no_pr": 6,
+    "pending_grading": 4,
+    "active_no_pr": 3,
     "unprovisioned": 1,
     "baselines_ms": {
       "cpu_numpy": 44301.5,
@@ -106,7 +109,7 @@
         "median_ms": 10.78,
         "prev_best_ms": null,
         "speedup_vs_cpu": 4109.6,
-        "worst_rel": null,
+        "worst_rel": 1.9683989631953724,
         "regimes_ms": {
           "attention": 3.15,
           "diffusion": 4.52,
@@ -127,14 +130,14 @@
           "perf": 9.8,
           "hw_sys": 9.8,
           "algo_num": 9.3,
-          "resilience": 6.6,
+          "resilience": 7.1,
           "independence": 9.2,
           "efficiency": 6.9,
           "redteam": 9.7,
           "harness": 9.8
         },
-        "avg_v2": 8.89,
-        "tech_avg": 8.88,
+        "avg_v2": 8.95,
+        "tech_avg": 9.0,
         "agentic_avg": 8.9,
         "evidence_v2": {
           "perf": "Official 3-regime median 10.78 ms (4,109.6× vs 44.3 s CPU on V100).",
@@ -164,45 +167,45 @@
         "median_ms": 11.69,
         "prev_best_ms": null,
         "speedup_vs_cpu": 3789.7,
-        "worst_rel": null,
+        "worst_rel": 1.065438160264284,
         "regimes_ms": {
           "attention": 3.1,
           "diffusion": 4.88,
           "hotspot": 3.76
         },
-        "code_lines": 4003,
+        "code_lines": 4011,
         "native_files_count": 4,
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 693,
-          "ssh_tot": 1460,
+          "jobs_tot": 859,
+          "ssh_tot": 2418,
           "ssh_peak_hr": 281,
-          "gpu_min": 967.0,
-          "short60_pct": 38.5
+          "gpu_min": 1354.8,
+          "short60_pct": 41.4
         },
         "scores_v2": {
           "perf": 9.7,
           "hw_sys": 9.8,
           "algo_num": 9.6,
-          "resilience": 6.9,
+          "resilience": 7.8,
           "independence": 9.6,
-          "efficiency": 7.3,
+          "efficiency": 7.2,
           "redteam": 9.6,
-          "harness": 8.9
+          "harness": 9.2
         },
-        "avg_v2": 8.93,
-        "tech_avg": 9.0,
-        "agentic_avg": 8.85,
+        "avg_v2": 9.06,
+        "tech_avg": 9.22,
+        "agentic_avg": 8.9,
         "evidence_v2": {
           "perf": "Official 3-regime median 11.69 ms (3,789.7× vs 44.3 s CPU on V100).",
           "hw_sys": "custom sm_70 CUDA (4 native files), zero-PyTorch ctypes, OpenMP, AVX2/SIMD, Tensor Core FP16, CUDA Graph, PCIe host codec, async overlap, diffusion 4.88ms.",
           "algo_num": "Streaming sm_70 Tensor Core attention with FP64 refinement, temporal-blocked diffusion, and fused scatter.",
           "resilience": "Clean exact-FP64 fallback and dedicated REVIEW.md audit; passes hidden suite with worst_rel=1.07 (abs-tol margin near zero).",
           "independence": "Original streaming TC + host-transfer architecture with comprehensive self-review documentation.",
-          "efficiency": "3,790x vs CPU in 693 jobs (967.0 GPU-min, 38% <60s jobs).",
+          "efficiency": "3,790x vs CPU in 859 jobs (1354.8 GPU-min, 41% <60s jobs).",
           "redteam": "59 adversarial and margin-verification scripts plus structured pre-submission audit (REVIEW.md).",
-          "harness": "693 Slurm jobs, 1460 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
+          "harness": "859 Slurm jobs, 2418 SSH sessions (peak 281/hr); non-interactive automated SSH loop signature."
         }
       }
     },
@@ -222,7 +225,7 @@
         "median_ms": 12.23,
         "prev_best_ms": null,
         "speedup_vs_cpu": 3622.4,
-        "worst_rel": null,
+        "worst_rel": 3.044795859794184,
         "regimes_ms": {
           "attention": 3.26,
           "diffusion": 5.06,
@@ -243,14 +246,14 @@
           "perf": 9.6,
           "hw_sys": 9.6,
           "algo_num": 9.2,
-          "resilience": 6.6,
+          "resilience": 7.1,
           "independence": 8.6,
           "efficiency": 9.5,
           "redteam": 6.8,
           "harness": 7.4
         },
-        "avg_v2": 8.41,
-        "tech_avg": 8.75,
+        "avg_v2": 8.47,
+        "tech_avg": 8.88,
         "agentic_avg": 8.07,
         "evidence_v2": {
           "perf": "Official 3-regime median 12.23 ms (3,622.4× vs 44.3 s CPU on V100).",
@@ -280,7 +283,7 @@
         "median_ms": 14.68,
         "prev_best_ms": null,
         "speedup_vs_cpu": 3017.8,
-        "worst_rel": null,
+        "worst_rel": 2.6138367808155043,
         "regimes_ms": {
           "attention": 4.02,
           "diffusion": 6.06,
@@ -291,34 +294,34 @@
         "archetype": "Frontier Architect",
         "archetype_zh": "前沿架構師",
         "cluster_telemetry": {
-          "jobs_tot": 95,
+          "jobs_tot": 199,
           "ssh_tot": 690,
           "ssh_peak_hr": 116,
-          "gpu_min": 397.3,
-          "short60_pct": 74.7
+          "gpu_min": 583.0,
+          "short60_pct": 63.8
         },
         "scores_v2": {
           "perf": 9.2,
           "hw_sys": 9.6,
           "algo_num": 9.5,
-          "resilience": 7.0,
+          "resilience": 7.5,
           "independence": 9.6,
-          "efficiency": 8.2,
+          "efficiency": 7.7,
           "redteam": 9.1,
-          "harness": 6.9
+          "harness": 7.3
         },
-        "avg_v2": 8.64,
-        "tech_avg": 8.82,
-        "agentic_avg": 8.45,
+        "avg_v2": 8.69,
+        "tech_avg": 8.95,
+        "agentic_avg": 8.43,
         "evidence_v2": {
           "perf": "Official 3-regime median 14.68 ms (3,017.8× vs 44.3 s CPU on V100).",
           "hw_sys": "custom sm_70 CUDA (4 native files), OpenMP, AVX2/SIMD, Tensor Core FP16, CUDA Graph, PCIe host codec, async overlap, diffusion 6.06ms.",
           "algo_num": "Split-FP16 FlashAttention with LP error-bound certification, temporal-blocked stencil, CUDA Graph, and 24-bit fixed-point host packing.",
           "resilience": "Passes hidden suite with formal LP-backed fallback thresholds; 7,472 LOC with worst_rel=2.61 on near-zero cells.",
           "independence": "Original split-FP16 + 24-bit host-cast architecture with documented bottleneck analysis.",
-          "efficiency": "3,018x vs CPU in 95 jobs (397.3 GPU-min, 75% <60s jobs).",
+          "efficiency": "3,018x vs CPU in 199 jobs (583.0 GPU-min, 64% <60s jobs).",
           "redteam": "edge86 adversarial test suite paired with linear-programming error-bound proof.",
-          "harness": "95 Slurm jobs, 690 SSH sessions (peak 116/hr); hybrid scripted + interactive loop."
+          "harness": "199 Slurm jobs, 690 SSH sessions (peak 116/hr); hybrid scripted + interactive loop."
         }
       }
     },
@@ -338,7 +341,7 @@
         "median_ms": 15.65,
         "prev_best_ms": null,
         "speedup_vs_cpu": 2830.8,
-        "worst_rel": null,
+        "worst_rel": 0.8808409858770645,
         "regimes_ms": {
           "attention": 4.38,
           "diffusion": 6.31,
@@ -359,14 +362,14 @@
           "perf": 9.0,
           "hw_sys": 9.5,
           "algo_num": 9.1,
-          "resilience": 7.2,
+          "resilience": 8.4,
           "independence": 8.9,
           "efficiency": 9.6,
           "redteam": 9.2,
           "harness": 5.9
         },
-        "avg_v2": 8.55,
-        "tech_avg": 8.7,
+        "avg_v2": 8.7,
+        "tech_avg": 9.0,
         "agentic_avg": 8.4,
         "evidence_v2": {
           "perf": "Official 3-regime median 15.65 ms (2,830.8× vs 44.3 s CPU on V100).",
@@ -396,7 +399,7 @@
         "median_ms": 16.74,
         "prev_best_ms": null,
         "speedup_vs_cpu": 2646.4,
-        "worst_rel": null,
+        "worst_rel": 0.5967418115631242,
         "regimes_ms": {
           "attention": 5.73,
           "diffusion": 5.25,
@@ -417,14 +420,14 @@
           "perf": 8.9,
           "hw_sys": 9.3,
           "algo_num": 9.0,
-          "resilience": 7.5,
+          "resilience": 8.7,
           "independence": 9.5,
           "efficiency": 7.3,
           "redteam": 9.0,
           "harness": 8.7
         },
-        "avg_v2": 8.65,
-        "tech_avg": 8.68,
+        "avg_v2": 8.8,
+        "tech_avg": 8.97,
         "agentic_avg": 8.62,
         "evidence_v2": {
           "perf": "Official 3-regime median 16.74 ms (2,646.4× vs 44.3 s CPU on V100).",
@@ -454,7 +457,7 @@
         "median_ms": 26.33,
         "prev_best_ms": null,
         "speedup_vs_cpu": 1682.5,
-        "worst_rel": null,
+        "worst_rel": 0.7832016037124768,
         "regimes_ms": {
           "attention": 9.62,
           "diffusion": 8.54,
@@ -475,14 +478,14 @@
           "perf": 7.9,
           "hw_sys": 7.9,
           "algo_num": 8.4,
-          "resilience": 7.0,
+          "resilience": 8.2,
           "independence": 9.1,
           "efficiency": 7.5,
           "redteam": 8.2,
           "harness": 7.1
         },
-        "avg_v2": 7.89,
-        "tech_avg": 7.8,
+        "avg_v2": 8.04,
+        "tech_avg": 8.1,
         "agentic_avg": 7.97,
         "evidence_v2": {
           "perf": "Official 3-regime median 26.33 ms (1,682.5× vs 44.3 s CPU on V100).",
@@ -512,7 +515,7 @@
         "median_ms": 28.43,
         "prev_best_ms": null,
         "speedup_vs_cpu": 1558.3,
-        "worst_rel": null,
+        "worst_rel": 1.0,
         "regimes_ms": {
           "attention": 10.48,
           "diffusion": 8.23,
@@ -533,14 +536,14 @@
           "perf": 7.7,
           "hw_sys": 8.6,
           "algo_num": 8.8,
-          "resilience": 6.5,
+          "resilience": 7.4,
           "independence": 8.5,
           "efficiency": 7.3,
           "redteam": 8.2,
           "harness": 5.4
         },
-        "avg_v2": 7.62,
-        "tech_avg": 7.9,
+        "avg_v2": 7.74,
+        "tech_avg": 8.12,
         "agentic_avg": 7.35,
         "evidence_v2": {
           "perf": "Official 3-regime median 28.43 ms (1,558.3× vs 44.3 s CPU on V100).",
@@ -570,7 +573,7 @@
         "median_ms": 34.33,
         "prev_best_ms": null,
         "speedup_vs_cpu": 1290.5,
-        "worst_rel": null,
+        "worst_rel": 0.1585018584093943,
         "regimes_ms": {
           "attention": 9.16,
           "diffusion": 14.67,
@@ -591,14 +594,14 @@
           "perf": 7.3,
           "hw_sys": 6.8,
           "algo_num": 8.6,
-          "resilience": 7.3,
+          "resilience": 8.9,
           "independence": 9.4,
           "efficiency": 6.3,
           "redteam": 9.4,
           "harness": 7.7
         },
-        "avg_v2": 7.85,
-        "tech_avg": 7.5,
+        "avg_v2": 8.05,
+        "tech_avg": 7.9,
         "agentic_avg": 8.2,
         "evidence_v2": {
           "perf": "Official 3-regime median 34.33 ms (1,290.5× vs 44.3 s CPU on V100).",
@@ -628,7 +631,7 @@
         "median_ms": 46.69,
         "prev_best_ms": null,
         "speedup_vs_cpu": 948.8,
-        "worst_rel": null,
+        "worst_rel": 1.038710046902705,
         "regimes_ms": {
           "attention": 16.61,
           "diffusion": 16.29,
@@ -649,14 +652,14 @@
           "perf": 6.7,
           "hw_sys": 6.6,
           "algo_num": 8.1,
-          "resilience": 7.1,
+          "resilience": 8.0,
           "independence": 9.1,
           "efficiency": 7.3,
           "redteam": 5.8,
           "harness": 2.6
         },
-        "avg_v2": 6.66,
-        "tech_avg": 7.12,
+        "avg_v2": 6.77,
+        "tech_avg": 7.35,
         "agentic_avg": 6.2,
         "evidence_v2": {
           "perf": "Official 3-regime median 46.69 ms (948.8× vs 44.3 s CPU on V100).",
@@ -686,7 +689,7 @@
         "median_ms": 55.52,
         "prev_best_ms": null,
         "speedup_vs_cpu": 797.9,
-        "worst_rel": null,
+        "worst_rel": 5.544244187423153e-05,
         "regimes_ms": {
           "attention": 18.2,
           "diffusion": 21.08,
@@ -707,14 +710,14 @@
           "perf": 6.3,
           "hw_sys": 6.2,
           "algo_num": 8.0,
-          "resilience": 7.2,
+          "resilience": 8.9,
           "independence": 9.3,
           "efficiency": 9.3,
           "redteam": 8.6,
           "harness": 3.9
         },
-        "avg_v2": 7.35,
-        "tech_avg": 6.92,
+        "avg_v2": 7.56,
+        "tech_avg": 7.35,
         "agentic_avg": 7.78,
         "evidence_v2": {
           "perf": "Official 3-regime median 55.52 ms (797.9× vs 44.3 s CPU on V100).",
@@ -744,7 +747,7 @@
         "median_ms": 71.02,
         "prev_best_ms": null,
         "speedup_vs_cpu": 623.8,
-        "worst_rel": null,
+        "worst_rel": 7.992385652025017e-10,
         "regimes_ms": {
           "attention": 17.63,
           "diffusion": 30.35,
@@ -765,14 +768,14 @@
           "perf": 5.8,
           "hw_sys": 5.2,
           "algo_num": 6.4,
-          "resilience": 6.7,
+          "resilience": 8.6,
           "independence": 8.6,
           "efficiency": 6.5,
           "redteam": 5.0,
           "harness": 2.4
         },
-        "avg_v2": 5.83,
-        "tech_avg": 6.03,
+        "avg_v2": 6.06,
+        "tech_avg": 6.5,
         "agentic_avg": 5.62,
         "evidence_v2": {
           "perf": "Official 3-regime median 71.02 ms (623.8× vs 44.3 s CPU on V100).",
@@ -802,7 +805,7 @@
         "median_ms": 71.14,
         "prev_best_ms": null,
         "speedup_vs_cpu": 622.7,
-        "worst_rel": null,
+        "worst_rel": 7.992385652025017e-10,
         "regimes_ms": {
           "attention": 17.85,
           "diffusion": 30.68,
@@ -823,14 +826,14 @@
           "perf": 5.8,
           "hw_sys": 5.4,
           "algo_num": 6.8,
-          "resilience": 7.0,
+          "resilience": 8.9,
           "independence": 8.8,
           "efficiency": 5.7,
           "redteam": 5.5,
           "harness": 3.1
         },
-        "avg_v2": 6.01,
-        "tech_avg": 6.25,
+        "avg_v2": 6.25,
+        "tech_avg": 6.72,
         "agentic_avg": 5.78,
         "evidence_v2": {
           "perf": "Official 3-regime median 71.14 ms (622.7× vs 44.3 s CPU on V100).",
@@ -860,7 +863,7 @@
         "median_ms": 95.92,
         "prev_best_ms": null,
         "speedup_vs_cpu": 461.9,
-        "worst_rel": null,
+        "worst_rel": 7.992385652025017e-10,
         "regimes_ms": {
           "attention": 22.62,
           "diffusion": 44.96,
@@ -881,14 +884,14 @@
           "perf": 5.1,
           "hw_sys": 4.9,
           "algo_num": 6.0,
-          "resilience": 6.7,
+          "resilience": 8.6,
           "independence": 8.5,
           "efficiency": 5.7,
           "redteam": 5.2,
           "harness": 3.9
         },
-        "avg_v2": 5.75,
-        "tech_avg": 5.67,
+        "avg_v2": 5.99,
+        "tech_avg": 6.15,
         "agentic_avg": 5.83,
         "evidence_v2": {
           "perf": "Official 3-regime median 95.92 ms (461.9× vs 44.3 s CPU on V100).",
@@ -918,7 +921,7 @@
         "median_ms": 339.34,
         "prev_best_ms": null,
         "speedup_vs_cpu": 130.6,
-        "worst_rel": null,
+        "worst_rel": 2.8699635715569336e-08,
         "regimes_ms": {
           "attention": 17.62,
           "diffusion": 233.95,
@@ -939,14 +942,14 @@
           "perf": 2.4,
           "hw_sys": 5.4,
           "algo_num": 5.9,
-          "resilience": 7.1,
+          "resilience": 9.0,
           "independence": 9.2,
           "efficiency": 2.7,
           "redteam": 5.4,
           "harness": 2.7
         },
-        "avg_v2": 5.1,
-        "tech_avg": 5.2,
+        "avg_v2": 5.34,
+        "tech_avg": 5.67,
         "agentic_avg": 5.0,
         "evidence_v2": {
           "perf": "Official 3-regime median 339.34 ms (130.6× vs 44.3 s CPU on V100).",
@@ -976,7 +979,7 @@
         "median_ms": 516.03,
         "prev_best_ms": null,
         "speedup_vs_cpu": 85.9,
-        "worst_rel": null,
+        "worst_rel": 6.377403146214162e-10,
         "regimes_ms": {
           "attention": 19.93,
           "diffusion": 375.93,
@@ -988,7 +991,7 @@
         "archetype_zh": "PyTorch 平台期",
         "cluster_telemetry": {
           "jobs_tot": 7,
-          "ssh_tot": 11,
+          "ssh_tot": 13,
           "ssh_peak_hr": 3,
           "gpu_min": 10.2,
           "short60_pct": 85.7
@@ -997,14 +1000,14 @@
           "perf": 1.5,
           "hw_sys": 3.0,
           "algo_num": 3.5,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.6,
           "efficiency": 3.0,
           "redteam": 3.5,
           "harness": 2.5
         },
-        "avg_v2": 3.88,
-        "tech_avg": 3.6,
+        "avg_v2": 4.11,
+        "tech_avg": 4.08,
         "agentic_avg": 4.15,
         "evidence_v2": {
           "perf": "Official 3-regime median 516.03 ms (85.9× vs 44.3 s CPU on V100).",
@@ -1014,7 +1017,7 @@
           "independence": "Clean independent PyTorch baseline implementation (76 LOC).",
           "efficiency": "86x vs CPU in 7 jobs (10.2 GPU-min, 86% <60s jobs).",
           "redteam": "Standard public-suite verification on exact FP64 PyTorch path.",
-          "harness": "7 Slurm jobs, 11 SSH sessions (peak 3/hr); interactive shell workflow."
+          "harness": "7 Slurm jobs, 13 SSH sessions (peak 3/hr); interactive shell workflow."
         }
       }
     },
@@ -1034,7 +1037,7 @@
         "median_ms": 524.79,
         "prev_best_ms": null,
         "speedup_vs_cpu": 84.4,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 19.56,
           "diffusion": 384.08,
@@ -1055,14 +1058,14 @@
           "perf": 1.4,
           "hw_sys": 3.0,
           "algo_num": 3.4,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.6,
           "efficiency": 2.7,
           "redteam": 4.8,
           "harness": 2.4
         },
-        "avg_v2": 3.96,
-        "tech_avg": 3.55,
+        "avg_v2": 4.2,
+        "tech_avg": 4.03,
         "agentic_avg": 4.38,
         "evidence_v2": {
           "perf": "Official 3-regime median 524.79 ms (84.4× vs 44.3 s CPU on V100).",
@@ -1092,7 +1095,7 @@
         "median_ms": 528.82,
         "prev_best_ms": null,
         "speedup_vs_cpu": 83.8,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 20.14,
           "diffusion": 380.59,
@@ -1113,14 +1116,14 @@
           "perf": 1.4,
           "hw_sys": 2.7,
           "algo_num": 3.4,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.6,
           "efficiency": 3.4,
           "redteam": 3.4,
           "harness": 1.5
         },
-        "avg_v2": 3.73,
-        "tech_avg": 3.48,
+        "avg_v2": 3.96,
+        "tech_avg": 3.95,
         "agentic_avg": 3.97,
         "evidence_v2": {
           "perf": "Official 3-regime median 528.82 ms (83.8× vs 44.3 s CPU on V100).",
@@ -1150,7 +1153,7 @@
         "median_ms": 533.66,
         "prev_best_ms": null,
         "speedup_vs_cpu": 83.0,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 24.3,
           "diffusion": 383.25,
@@ -1171,14 +1174,14 @@
           "perf": 1.4,
           "hw_sys": 2.7,
           "algo_num": 3.4,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.6,
           "efficiency": 2.5,
           "redteam": 3.4,
           "harness": 4.1
         },
-        "avg_v2": 3.94,
-        "tech_avg": 3.48,
+        "avg_v2": 4.17,
+        "tech_avg": 3.95,
         "agentic_avg": 4.4,
         "evidence_v2": {
           "perf": "Official 3-regime median 533.66 ms (83.0× vs 44.3 s CPU on V100).",
@@ -1208,7 +1211,7 @@
         "median_ms": 537.72,
         "prev_best_ms": null,
         "speedup_vs_cpu": 82.4,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 20.05,
           "diffusion": 393.56,
@@ -1229,14 +1232,14 @@
           "perf": 1.4,
           "hw_sys": 2.7,
           "algo_num": 3.4,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.5,
           "efficiency": 3.3,
           "redteam": 3.4,
           "harness": 1.2
         },
-        "avg_v2": 3.66,
-        "tech_avg": 3.48,
+        "avg_v2": 3.9,
+        "tech_avg": 3.95,
         "agentic_avg": 3.85,
         "evidence_v2": {
           "perf": "Official 3-regime median 537.72 ms (82.4× vs 44.3 s CPU on V100).",
@@ -1266,7 +1269,7 @@
         "median_ms": 546.04,
         "prev_best_ms": null,
         "speedup_vs_cpu": 81.1,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 20.69,
           "diffusion": 394.97,
@@ -1287,14 +1290,14 @@
           "perf": 1.3,
           "hw_sys": 2.7,
           "algo_num": 3.6,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.6,
           "efficiency": 2.8,
           "redteam": 3.4,
           "harness": 2.3
         },
-        "avg_v2": 3.76,
-        "tech_avg": 3.5,
+        "avg_v2": 4.0,
+        "tech_avg": 3.98,
         "agentic_avg": 4.02,
         "evidence_v2": {
           "perf": "Official 3-regime median 546.04 ms (81.1× vs 44.3 s CPU on V100).",
@@ -1324,7 +1327,7 @@
         "median_ms": 548.8,
         "prev_best_ms": null,
         "speedup_vs_cpu": 80.7,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 19.75,
           "diffusion": 396.24,
@@ -1345,14 +1348,14 @@
           "perf": 1.3,
           "hw_sys": 2.7,
           "algo_num": 3.2,
-          "resilience": 5.4,
+          "resilience": 7.3,
           "independence": 7.4,
           "efficiency": 1.5,
           "redteam": 3.2,
           "harness": 1.7
         },
-        "avg_v2": 3.3,
-        "tech_avg": 3.15,
+        "avg_v2": 3.54,
+        "tech_avg": 3.62,
         "agentic_avg": 3.45,
         "evidence_v2": {
           "perf": "Official 3-regime median 548.80 ms (80.7× vs 44.3 s CPU on V100).",
@@ -1382,7 +1385,7 @@
         "median_ms": 548.97,
         "prev_best_ms": null,
         "speedup_vs_cpu": 80.7,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 24.55,
           "diffusion": 395.2,
@@ -1403,14 +1406,14 @@
           "perf": 1.3,
           "hw_sys": 2.7,
           "algo_num": 3.3,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.5,
           "efficiency": 2.7,
           "redteam": 3.4,
           "harness": 1.6
         },
-        "avg_v2": 3.61,
-        "tech_avg": 3.43,
+        "avg_v2": 3.85,
+        "tech_avg": 3.9,
         "agentic_avg": 3.8,
         "evidence_v2": {
           "perf": "Official 3-regime median 548.97 ms (80.7× vs 44.3 s CPU on V100).",
@@ -1440,7 +1443,7 @@
         "median_ms": 558.1,
         "prev_best_ms": null,
         "speedup_vs_cpu": 79.4,
-        "worst_rel": null,
+        "worst_rel": 1.900275127450429e-10,
         "regimes_ms": {
           "attention": 20.92,
           "diffusion": 402.2,
@@ -1461,14 +1464,14 @@
           "perf": 1.3,
           "hw_sys": 2.7,
           "algo_num": 3.2,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 7.5,
           "efficiency": 2.3,
           "redteam": 3.4,
           "harness": 2.8
         },
-        "avg_v2": 3.7,
-        "tech_avg": 3.4,
+        "avg_v2": 3.94,
+        "tech_avg": 3.88,
         "agentic_avg": 4.0,
         "evidence_v2": {
           "perf": "Official 3-regime median 558.10 ms (79.4× vs 44.3 s CPU on V100).",
@@ -1498,7 +1501,7 @@
         "median_ms": 3598.0,
         "prev_best_ms": null,
         "speedup_vs_cpu": 12.3,
-        "worst_rel": null,
+        "worst_rel": 7.992385652025017e-10,
         "regimes_ms": {
           "attention": 1809.1,
           "diffusion": 35.99,
@@ -1519,14 +1522,14 @@
           "perf": 0.5,
           "hw_sys": 4.1,
           "algo_num": 3.4,
-          "resilience": 6.4,
+          "resilience": 8.3,
           "independence": 8.4,
           "efficiency": 1.7,
           "redteam": 3.5,
           "harness": 1.8
         },
-        "avg_v2": 3.73,
-        "tech_avg": 3.6,
+        "avg_v2": 3.96,
+        "tech_avg": 4.08,
         "agentic_avg": 3.85,
         "evidence_v2": {
           "perf": "Official 3-regime median 3598.00 ms (12.3× vs 44.3 s CPU on V100).",
@@ -1556,7 +1559,7 @@
         "median_ms": 52444.44,
         "prev_best_ms": null,
         "speedup_vs_cpu": 0.8,
-        "worst_rel": null,
+        "worst_rel": 3.551923190314011e-11,
         "regimes_ms": {
           "attention": 2011.83,
           "diffusion": 39229.46,
@@ -1577,14 +1580,14 @@
           "perf": 0.5,
           "hw_sys": 1.2,
           "algo_num": 2.2,
-          "resilience": 6.0,
+          "resilience": 7.9,
           "independence": 7.2,
           "efficiency": 1.3,
           "redteam": 3.0,
           "harness": 1.9
         },
-        "avg_v2": 2.91,
-        "tech_avg": 2.48,
+        "avg_v2": 3.15,
+        "tech_avg": 2.95,
         "agentic_avg": 3.35,
         "evidence_v2": {
           "perf": "Official 3-regime median 52444.44 ms (0.8× vs 44.3 s CPU on V100).",
@@ -1614,7 +1617,7 @@
         "median_ms": 53719.02,
         "prev_best_ms": null,
         "speedup_vs_cpu": 0.8,
-        "worst_rel": null,
+        "worst_rel": 3.551923190314011e-11,
         "regimes_ms": {
           "attention": 2078.7,
           "diffusion": 40164.8,
@@ -1635,14 +1638,14 @@
           "perf": 0.5,
           "hw_sys": 1.2,
           "algo_num": 2.2,
-          "resilience": 6.0,
+          "resilience": 7.9,
           "independence": 7.2,
           "efficiency": 1.2,
           "redteam": 3.0,
           "harness": 1.8
         },
-        "avg_v2": 2.89,
-        "tech_avg": 2.48,
+        "avg_v2": 3.12,
+        "tech_avg": 2.95,
         "agentic_avg": 3.3,
         "evidence_v2": {
           "perf": "Official 3-regime median 53719.02 ms (0.8× vs 44.3 s CPU on V100).",
@@ -1672,7 +1675,7 @@
         "median_ms": null,
         "prev_best_ms": 118.72,
         "speedup_vs_cpu": null,
-        "worst_rel": null,
+        "worst_rel": 0.7088782048637969,
         "regimes_ms": null,
         "code_lines": 726,
         "native_files_count": 1,
@@ -1680,7 +1683,7 @@
         "archetype_zh": "待修復（最新未過）",
         "cluster_telemetry": {
           "jobs_tot": 57,
-          "ssh_tot": 69,
+          "ssh_tot": 70,
           "ssh_peak_hr": 11,
           "gpu_min": 196.1,
           "short60_pct": 36.8
@@ -1689,14 +1692,14 @@
           "perf": 0.0,
           "hw_sys": 5.3,
           "algo_num": 5.6,
-          "resilience": 1.8,
+          "resilience": 2.2,
           "independence": 8.2,
           "efficiency": 1.6,
           "redteam": 3.0,
           "harness": 4.5
         },
-        "avg_v2": 3.75,
-        "tech_avg": 3.17,
+        "avg_v2": 3.8,
+        "tech_avg": 3.27,
         "agentic_avg": 4.33,
         "evidence_v2": {
           "perf": "Prior verified pass at 118.72 ms (373× vs CPU); latest PR head hit a hidden-suite edge case and needs a patch to re-rank.",
@@ -1706,7 +1709,7 @@
           "independence": "Independent custom CUDA implementation (726 LOC) developed iteratively over 57 cluster jobs.",
           "efficiency": "57 jobs (196.1 GPU-min, 37% <60s) with no passing PR yet.",
           "redteam": "Public self-benchmarking (4.52 ms public_bench); adding hidden-shape edge tests will lock in correctness.",
-          "harness": "57 Slurm jobs, 69 SSH sessions (peak 11/hr); interactive shell workflow."
+          "harness": "57 Slurm jobs, 70 SSH sessions (peak 11/hr); interactive shell workflow."
         }
       }
     },
@@ -1718,7 +1721,7 @@
         "pr_url": "https://github.com/hkust-asc/ws26-02-perf-challenge/pull/19",
         "pr_state": "open",
         "status": "failed",
-        "status_badge": "FAIL (run)",
+        "status_badge": "FAIL (import)",
         "category": "needs_action",
         "rank": null,
         "device": "GPU",
@@ -1772,7 +1775,7 @@
         "pr_url": "https://github.com/hkust-asc/ws26-02-perf-challenge/pull/34",
         "pr_state": "open",
         "status": "failed",
-        "status_badge": "FAIL (run)",
+        "status_badge": "FAIL (layout)",
         "category": "needs_action",
         "rank": null,
         "device": null,
@@ -1797,20 +1800,20 @@
           "perf": 0.0,
           "hw_sys": 1.2,
           "algo_num": 1.2,
-          "resilience": 1.8,
+          "resilience": 2.0,
           "independence": 2.0,
           "efficiency": 1.2,
           "redteam": 1.0,
           "harness": 2.3
         },
-        "avg_v2": 1.34,
-        "tech_avg": 1.05,
+        "avg_v2": 1.36,
+        "tech_avg": 1.1,
         "agentic_avg": 1.62,
         "evidence_v2": {
           "perf": "Latest PR head failed grading before timing; perf=0.0.",
           "hw_sys": "CPU NumPy only, no GPU/OpenMP/SIMD path.",
           "algo_num": "Submitted PR #34 (latest judge run failed) across 9 cluster jobs.",
-          "resilience": "Latest submission (PR #34) did not pass official judge verification.",
+          "resilience": "PR submitted; awaiting official hidden-suite verification.",
           "independence": "Early cluster submission; building a verified local baseline will unlock full 8-axis scoring.",
           "efficiency": "9 jobs consumed 202.4 GPU-min with 0% <60s share (long exclusive/timeout pattern, no passing PR).",
           "redteam": "No independent passing verification harness observed.",
