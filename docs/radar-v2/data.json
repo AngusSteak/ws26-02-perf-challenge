@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-30T11:25:05.545002+00:00",
-  "source_generated_at_utc": "2026-12-30T11:25:01.818369+00:00",
+  "generated_at_utc": "2026-12-30T11:35:15.520375+00:00",
+  "source_generated_at_utc": "2026-12-30T11:35:11.813516+00:00",
   "axes": [
     {
       "key": "perf",
@@ -1033,7 +1033,7 @@
         "category": "other_graded",
         "rank": 17,
         "device": "GPU",
-        "stack": "PyTorch CUDA",
+        "stack": "CUDA sm_70",
         "median_ms": 339.34,
         "prev_best_ms": null,
         "speedup_vs_cpu": 130.6,
@@ -1043,10 +1043,10 @@
           "diffusion": 233.95,
           "hotspot": 84.31
         },
-        "code_lines": 459,
-        "native_files_count": 0,
-        "archetype": "Framework Optimizer",
-        "archetype_zh": "框架優化專家",
+        "code_lines": 579,
+        "native_files_count": 1,
+        "archetype": "CPU / Hybrid Explorer",
+        "archetype_zh": "CPU／混合探索者",
         "cluster_telemetry": {
           "jobs_tot": 9,
           "ssh_tot": 36,
@@ -1056,7 +1056,7 @@
         },
         "scores_v2": {
           "perf": 2.4,
-          "hw_sys": 5.4,
+          "hw_sys": 4.5,
           "algo_num": 5.9,
           "resilience": 9.0,
           "independence": 9.2,
@@ -1064,12 +1064,12 @@
           "redteam": 5.4,
           "harness": 3.4
         },
-        "avg_v2": 5.47,
-        "tech_avg": 5.67,
+        "avg_v2": 5.36,
+        "tech_avg": 5.45,
         "agentic_avg": 5.28,
         "evidence_v2": {
           "perf": "Official 3-regime median 339.34 ms (130.6× vs 44.3 s CPU on V100).",
-          "hw_sys": "PyTorch torch.compile, CUDAGraph, zero torch.roll.",
+          "hw_sys": "custom sm_70 CUDA (1 native files), zero-PyTorch ctypes.",
           "algo_num": "Best pure-PyTorch FP64 architecture: torch.compile fused 5-point stencil, CUDAGraph replay, and lock-free sort+prefix-sum segmented scatter.",
           "resilience": "Pure FP64 accuracy (worst_rel=2.87e-8), zero torch.roll allocations, clean 459-LOC single-file design.",
           "independence": "Creative original pure-PyTorch optimization breaking far below the 540 ms plateau (339.34 ms).",
