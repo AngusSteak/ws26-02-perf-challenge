@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "generated_at_utc": "2026-12-30T10:33:35.586100+00:00",
-  "source_generated_at_utc": "2026-12-30T10:33:31.813283+00:00",
+  "generated_at_utc": "2026-12-30T11:14:45.629912+00:00",
+  "source_generated_at_utc": "2026-12-30T11:14:41.818536+00:00",
   "axes": [
     {
       "key": "perf",
@@ -1048,11 +1048,11 @@
         "archetype": "Framework Optimizer",
         "archetype_zh": "框架優化專家",
         "cluster_telemetry": {
-          "jobs_tot": 4,
-          "ssh_tot": 26,
+          "jobs_tot": 8,
+          "ssh_tot": 33,
           "ssh_peak_hr": 12,
-          "gpu_min": 40.0,
-          "short60_pct": 50.0
+          "gpu_min": 40.2,
+          "short60_pct": 75.0
         },
         "scores_v2": {
           "perf": 2.4,
@@ -1060,22 +1060,22 @@
           "algo_num": 5.9,
           "resilience": 9.0,
           "independence": 9.2,
-          "efficiency": 2.9,
+          "efficiency": 3.1,
           "redteam": 5.4,
-          "harness": 2.9
+          "harness": 3.3
         },
-        "avg_v2": 5.39,
+        "avg_v2": 5.46,
         "tech_avg": 5.67,
-        "agentic_avg": 5.1,
+        "agentic_avg": 5.25,
         "evidence_v2": {
           "perf": "Official 3-regime median 339.34 ms (130.6× vs 44.3 s CPU on V100).",
           "hw_sys": "PyTorch torch.compile, CUDAGraph, zero torch.roll.",
           "algo_num": "Best pure-PyTorch FP64 architecture: torch.compile fused 5-point stencil, CUDAGraph replay, and lock-free sort+prefix-sum segmented scatter.",
           "resilience": "Pure FP64 accuracy (worst_rel=2.87e-8), zero torch.roll allocations, clean 459-LOC single-file design.",
           "independence": "Creative original pure-PyTorch optimization breaking far below the 540 ms plateau (339.34 ms).",
-          "efficiency": "131x vs CPU in 4 jobs (40.0 GPU-min, 50% <60s jobs).",
+          "efficiency": "131x vs CPU in 8 jobs (40.2 GPU-min, 75% <60s jobs).",
           "redteam": "Public suite + numerical/collision validation of lock-free sort-and-prefix-sum scatter.",
-          "harness": "4 Slurm jobs, 26 SSH sessions (peak 12/hr); interactive shell workflow."
+          "harness": "8 Slurm jobs, 33 SSH sessions (peak 12/hr); interactive shell workflow."
         }
       }
     },
